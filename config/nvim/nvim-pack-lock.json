@@ -92,6 +92,10 @@
       "rev": "8701bece920b38ea289b457f902e2ad184131a5d",
       "src": "https://github.com/rcarriga/nvim-notify"
     },
+    "nvim-surround": {
+      "rev": "8b47db616ef658b8fc27e61db2896aa2f40134de",
+      "src": "https://github.com/kylechui/nvim-surround"
+    },
     "nvim-treesitter": {
       "rev": "6fd7117c1dc4e279f4153af70ae60bd4134b0f01",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
