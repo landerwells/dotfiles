@@ -59,4 +59,5 @@ in
     wayland
     wayland-protocols
     pciutils
+    immich
   ]
