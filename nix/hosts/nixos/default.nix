@@ -232,6 +232,7 @@ in {
   };
 
   services.immich.enable = true;
+  services.immich.port = 2283;
 
   services.postgresql.package = pkgs.postgresql_16;
 
