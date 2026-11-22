@@ -231,6 +231,10 @@ in {
     '';
   };
 
+  services.immich.enable = true;
+
+  services.postgresql.package = pkgs.postgresql_16;
+
   # Packages and Fonts
   environment.systemPackages = import ../../modules/nixos/packages.nix {inherit pkgs inputs;};
   fonts.packages = import ../../modules/shared/fonts.nix {inherit pkgs inputs;};
