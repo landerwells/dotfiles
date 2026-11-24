@@ -31,6 +31,7 @@ with pkgs; [
   neomutt
   nixd
   openssh
+  pandoc
   pass
   python3
   ripgrep
