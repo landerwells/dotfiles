@@ -5,6 +5,7 @@
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-latest.url = "github:nixos/nixpkgs/master";
     rex.url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
+    agenix.url = "github:ryantm/agenix";
     darwin = {
       url = "github:LnL7/nix-darwin/master";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -45,6 +46,7 @@
     apple-fonts,
     nixpkgs,
     nixpkgs-latest,
+    agenix,
   } @ inputs: let
     user = "landerwells";
     linuxSystems = ["x86_64-linux" "aarch64-linux"];
