@@ -131,6 +131,7 @@
         specialArgs = {inherit inputs;};
         modules = [
           ./hosts/nixos
+          agenix.nixosModules.default
           rex.nixosModules.default
           {
             users.users.landerwells.linger = true;
