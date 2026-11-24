@@ -114,3 +114,4 @@ eval "$(gh completion -s zsh)"
 
 export MANPAGER="vim -M +MANPAGER -c 'map q :q<CR>' -"
 
+export EDITOR=nvim
