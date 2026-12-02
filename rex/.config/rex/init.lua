@@ -1,6 +1,6 @@
 -- ~/.config/rex/init.lua
 
-require("sessionizer").setup{ work_dirs = { "~/Developer" } }
+require("sessionizer").setup{ work_dirs = { "~/Developer", "~" } }
 
 rex.bind("ctrl+space>f", "project_switch")
 
