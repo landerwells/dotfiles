@@ -94,6 +94,7 @@ alias la='ls -a --color=always --group-directories-first'
 alias ll='ls -la --color=always --group-directories-first'
 alias ltr='ls -altr --color=always --group-directories-first'
 
+alias vim=nvim
 alias vi='emacs -nw'
 alias mkdir='mkdir -pv'
 alias xc='open -a Xcode'

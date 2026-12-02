@@ -6,7 +6,8 @@
     },
     "blink.cmp": {
       "rev": "bae4bae0eedd1fa55f34b685862e94a222d5c6f8",
-      "src": "https://github.com/Saghen/blink.cmp"
+      "src": "https://github.com/Saghen/blink.cmp",
+      "version": "1.0.0 - 2.0.0"
     },
     "catppuccin": {
       "rev": "ce8d176faa4643e026e597ae3c31db59b63cef09",
@@ -15,6 +16,10 @@
     "doom-one.nvim": {
       "rev": "beae92173315c7282f6897e666cfd67fbf0f3ac9",
       "src": "https://github.com/NTBBloodbath/doom-one.nvim.git"
+    },
+    "friendly-snippets": {
+      "rev": "7a1c9f7897a4eb078b157a04c7af81e5869215b1",
+      "src": "https://github.com/rafamadriz/friendly-snippets"
     },
     "gitsigns.nvim": {
       "rev": "6e3c66548035e50db7bd8e360a29aec6620c3641",

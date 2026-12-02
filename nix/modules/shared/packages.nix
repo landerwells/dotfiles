@@ -3,6 +3,7 @@
   inputs,
 }:
 with pkgs; [
+  claude-code
   alejandra
   aspell
   aspellDicts.en
@@ -29,6 +30,7 @@ with pkgs; [
   neovim
   mosh
   neomutt
+  markdown-oxide
   nixd
   openssh
   pandoc
@@ -44,10 +46,11 @@ with pkgs; [
   typst
   unrar
   unzip
-  vim
   yazi
   zig
   zip
   zls
   ledger
+
+  rustup
 ]
