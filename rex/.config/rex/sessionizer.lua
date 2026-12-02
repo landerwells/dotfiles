@@ -54,7 +54,8 @@ end
 -- Git repos 2-3 levels below each root, named relative to the root (prefixed
 -- with the root's basename when several roots are configured).
 local function projects(roots, here, open)
-  local cmd = { "find", table.unpack(roots) }
+  local cmd = { "find" }
+  for _, a in ipairs(roots) do cmd[#cmd + 1] = a end
   for _, a in ipairs{ "-mindepth", "2", "-maxdepth", "3", "-name", ".git", "-prune" } do
     cmd[#cmd + 1] = a
   end
