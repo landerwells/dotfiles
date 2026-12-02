@@ -132,18 +132,9 @@
         modules = [
           ./hosts/nixos
           agenix.nixosModules.default
-          {
-            age.secrets.example.file = ./secrets/tailscale-key.age;
-          }
           rex.nixosModules.default
           {
-            users.users.landerwells.linger = true;
-
-            services.rex.loginServer = {
-              enable = true;
-              accounts.landerwells.principals = ["tailscale:landerwells@gmail.com"];
-              tailscaleServe.enable = true;
-            };
+            age.secrets.example.file = ./secrets/tailscale-key.age;
           }
         ];
       });

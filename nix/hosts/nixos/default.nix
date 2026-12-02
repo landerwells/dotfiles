@@ -208,27 +208,15 @@ in {
     ];
   };
 
-  systemd.timers.git-backup = {
-    wantedBy = ["timers.target"];
-    timerConfig = {
-      # Alternatively, if you prefer to specify an exact timestamp
-      # like one does in cron, you can use the `OnCalendar` option
-      # to specify a calendar event expression.
-      # Run every Monday at 10:00 AM in the Asia/Kolkata timezone.
-      #OnCalendar = "Mon *-*-* 10:00:00 Asia/Kolkata";
-      OnCalendar = "daily";
-      Persistent = true;
-    };
-  };
-
-  systemd.services.git-backup = {
-    serviceConfig = {
-      Type = "oneshot";
-      User = "${user}";
-    };
-    script = ''
-      ~/dotfiles/bin/git-backup
-    '';
+  # Rex server runs as me (so it reads ~/.config/rex) and is exposed to the
+  # tailnet through the host's tailscaled (modules/nixos/services/tailscale.nix).
+  # The module's rex-tailscale-serve unit waits for tailscaled to connect, so
+  # the server is reachable after boot without `rex server tailscale on`.
+  services.rex = {
+    enable = true;
+    user = user;
+    group = "users";
+    tailscaleServe.enable = true;
   };
 
   services.immich.enable = true;
