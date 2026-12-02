@@ -35,8 +35,8 @@ end
 
 local function find_session(label)
   local res = rex.call("session.list")
-  for _, s in ipairs((res and res.sessions) or {}) do  -- result shape: verify
-    if s.label == label then return s.id end
+  for _, s in ipairs((res and res.sessions) or {}) do  -- verified: {session_id, label}
+    if s.label == label then return s.session_id end
   end
 end
 
@@ -47,6 +47,39 @@ local function create_session(label, path)
       flavor = shell, options = { cwd = path } } } },
   })
   return res and res.session_id
+end
+
+-- Sessions on every host Rex knows (this Mac + saved remotes), via the app's
+-- AppleScript dictionary, which already aggregates them "host by host".
+local LIST_SCRIPT = [[
+tell application "Rex"
+  set out to ""
+  repeat with s in sessions
+    set out to out & (id of s) & tab & (name of s) & tab & (host name of s) & tab & ((remote of s) as text) & linefeed
+  end repeat
+  return out
+end tell]]
+
+local function all_sessions()
+  local r = rex.exec({ "osascript", "-e", LIST_SCRIPT }, { timeout = 5 })
+  local items = {}
+  for line in ((r and r.stdout) or ""):gmatch("[^\n]+") do
+    local id, name, host, remote = line:match("^([^\t]*)\t([^\t]*)\t([^\t]*)\t([^\t]*)$")
+    if id then
+      local is_remote = remote == "true"
+      items[#items + 1] = {
+        id = id, title = name,
+        subtitle = is_remote and host or "this Mac",
+        icon = is_remote and "globe" or "terminal",
+      }
+    end
+  end
+  return items
+end
+
+local function show_session(id)
+  rex.exec({ "osascript", "-e", string.format(
+    'tell application "Rex" to show (first session whose id is "%s")', id) }, { timeout = 5 })
 end
 
 local M = {}
@@ -73,6 +106,19 @@ function M.setup(opts)
       local label = label_for(roots, path)
       local id = find_session(label) or create_session(label, path)
       if id then rex.client.queue("session.select", { session_id = id }) end -- args: verify
+    end,
+  }
+
+  rex.action{
+    name = "session_hop", title = "Hop to Session (any host)…", category = "Projects",
+    run = function()
+      local picked, why = rex.ui.pick{ title = "Hop to session",
+        placeholder = "Filter sessions on all hosts", items = all_sessions() }
+      if picked == nil then
+        if why ~= "cancelled" then rex.log("warn", "session_hop: " .. why) end
+        return
+      end
+      show_session(picked)
     end,
   }
 end
