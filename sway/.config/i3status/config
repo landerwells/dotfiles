@@ -15,5 +15,5 @@ volume master {
 }
 
 tztime local {
-    format = "%a %d %b  %H:%M"
+    format = "%a %d %b  %-I:%M %p"
 }

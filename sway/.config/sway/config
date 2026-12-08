@@ -32,7 +32,7 @@ client.urgent           #d0604a  #d0604a  #020f2a  #d0604a   #d0604a
 
 # --- autostart ---
 # greetd's autologin sets LOCK_AT_START, so the first thing shown is the lock
-# screen. A login through ReGreet does not set it, so it does not lock again.
+# screen. A login through tuigreet does not set it, so it does not lock again.
 exec test -n "$LOCK_AT_START" && $lock
 exec mako
 exec swayidle -w \
@@ -121,14 +121,14 @@ bar {
     font pango:JetBrainsMono Nerd Font 10
     workspace_min_width 24
     colors {
-        background #020f2a
-        statusline #d8dee9
-        separator #6b7a99
+        background #111111
+        statusline #bbbbbb
+        separator #444444
         #                  border   bg       text
-        focused_workspace  #e8b04a  #e8b04a  #020f2a
-        active_workspace   #12223f  #12223f  #d8dee9
-        inactive_workspace #020f2a  #020f2a  #6b7a99
-        urgent_workspace   #d0604a  #d0604a  #020f2a
+        focused_workspace  #333333  #333333  #ffffff
+        active_workspace   #222222  #222222  #bbbbbb
+        inactive_workspace #111111  #111111  #777777
+        urgent_workspace   #a04040  #a04040  #ffffff
     }
 }
 

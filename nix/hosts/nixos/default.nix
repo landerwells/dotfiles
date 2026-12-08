@@ -77,26 +77,13 @@ in {
   # Set your time zone.
   time.timeZone = "America/Chicago";
 
-  # Select internationalisation properties.
   i18n.defaultLocale = "en_US.UTF-8";
-  i18n.extraLocaleSettings = {
-    LC_ADDRESS = "en_US.UTF-8";
-    LC_IDENTIFICATION = "en_US.UTF-8";
-    LC_MEASUREMENT = "en_US.UTF-8";
-    LC_MONETARY = "en_US.UTF-8";
-    LC_NAME = "en_US.UTF-8";
-    LC_NUMERIC = "en_US.UTF-8";
-    LC_PAPER = "en_US.UTF-8";
-    LC_TELEPHONE = "en_US.UTF-8";
-    LC_TIME = "en_US.UTF-8";
-  };
 
-  # Turn on flag for proprietary software
   nix = {
     nixPath = ["nixos-config=/home/${user}/.local/share/src/nixos-config:/etc/nixos"];
     settings = {
-      allowed-users = ["${user}"];
-      trusted-users = ["@admin" "${user}"];
+      allowed-users = [user];
+      trusted-users = ["@admin" user];
       trusted-public-keys = ["cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="];
     };
 
@@ -110,8 +97,6 @@ in {
 
   programs = {
     gnupg.agent.enable = true;
-    # Needed for anything GTK related
-    dconf.enable = true;
     zsh.enable = true;
 
     sway = {
@@ -132,6 +117,7 @@ in {
     };
 
     # GTK and cursor theme, set once for every toolkit
+    dconf.enable = true;
     dconf.profiles.user.databases = [
       {
         settings."org/gnome/desktop/interface" = {
@@ -170,16 +156,12 @@ in {
     __GL_VRR_ALLOWED = "1";
   };
 
-  # Video support
   hardware = {
     bluetooth.enable = true;
     bluetooth.powerOnBoot = true;
 
     enableAllFirmware = true;
     graphics.enable = true;
-
-    # The system was staying on intel_pstate "powersave" while CS2 was running.
-    # Match Windows' high-performance behavior for smoother frame pacing/input.
     cpu.intel.updateMicrocode = true;
 
     nvidia = {
@@ -197,7 +179,6 @@ in {
     ${user} = {
       isNormalUser = true;
       extraGroups = ["networkmanager" "wheel" "audio" "vboxusers" "gamemode"];
-      home = "/home/landerwells";
       shell = pkgs.zsh;
       openssh.authorizedKeys.keys = sshKeys;
     };
@@ -227,25 +208,29 @@ in {
     ];
   };
 
-  # Rex server runs as me (so it reads ~/.config/rex) and is exposed to the
-  # tailnet through the host's tailscaled (modules/nixos/services/tailscale.nix).
-  # The module's rex-tailscale-serve unit waits for tailscaled to connect, so
-  # the server is reachable after boot without `rex server tailscale on`.
-  services.rex = {
-    enable = true;
-    user = user;
-    group = "users";
-    tailscaleServe.enable = true;
+  services = {
+    # Rex server runs as me (so it reads ~/.config/rex) and is exposed to the
+    # tailnet through the host's tailscaled (modules/nixos/services/tailscale.nix).
+    # The module's rex-tailscale-serve unit waits for tailscaled to connect, so
+    # the server is reachable after boot without `rex server tailscale on`.
+    rex = {
+      enable = true;
+      inherit user;
+      group = "users";
+      tailscaleServe.enable = true;
+    };
+
+    immich = {
+      enable = true;
+      port = 2283;
+      host = "0.0.0.0";
+    };
+
+    postgresql.package = pkgs.postgresql_16;
   };
 
-  services.immich.enable = true;
-  services.immich.port = 2283;
-  services.immich.host = "0.0.0.0";
-
-  services.postgresql.package = pkgs.postgresql_16;
-
   # Packages and Fonts
-  environment.systemPackages = (import ../../modules/nixos/packages.nix {inherit pkgs inputs;}) ++ [pkgs.adwaita-icon-theme];
+  environment.systemPackages = import ../../modules/nixos/packages.nix {inherit pkgs inputs;};
   fonts.packages = import ../../modules/shared/fonts.nix {inherit pkgs inputs;};
 
   virtualisation.virtualbox.host.enable = true;
