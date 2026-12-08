@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stand-in for hyprland-share-picker (see hypr/.config/hypr/xdph.conf):
+# answer every screen-share request with the whole of DP-3, no dialog.
+echo "[SELECTION]/screen:DP-3"

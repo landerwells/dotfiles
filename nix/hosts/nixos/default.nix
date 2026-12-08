@@ -98,7 +98,7 @@ in {
   programs = {
     gnupg.agent.enable = true;
 
-    # Sway scales the 4K monitor by 1.5; render Firefox a bit smaller than that.
+    # Hyprland scales the 4K monitor by 1.5; render Firefox a bit smaller than that.
     # "default" (not locked) so it can still be tweaked in about:config.
     firefox = {
       enable = true;
@@ -107,21 +107,9 @@ in {
     };
     zsh.enable = true;
 
-    sway = {
+    hyprland = {
       enable = true;
-      wrapperFeatures.gtk = true;
-      extraOptions = ["--unsupported-gpu"]; # NVIDIA
-      extraPackages = with pkgs; [
-        swaylock
-        swayidle
-        i3status
-        mako
-        grim
-        slurp
-        wl-clipboard
-        playerctl # media keys
-        libnotify # notify-send, used by bin/screenshot
-      ];
+      xwayland.enable = true;
     };
 
     # GTK and cursor theme, set once for every toolkit
@@ -219,6 +207,9 @@ in {
 
     postgresql.package = pkgs.postgresql_16;
   };
+
+  # swaylock needs its own PAM service (the sway module used to add it).
+  security.pam.services.swaylock = {};
 
   # Packages and Fonts
   environment.systemPackages = import ../../modules/nixos/packages.nix {inherit pkgs inputs;};

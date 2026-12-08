@@ -9,7 +9,7 @@ case "${1:-screen}" in
   screen) grim "$file" ;;
   region) grim -g "$(slurp)" "$file" ;; # Esc in slurp exits non-zero: nothing saved
   window)
-    rect=$(swaymsg -t get_tree | jq -r '.. | select(.focused? == true) | .rect | "\(.x),\(.y) \(.width)x\(.height)"')
+    rect=$(hyprctl -j activewindow | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')
     grim -g "$rect" "$file"
     ;;
   *) echo "usage: screenshot [screen|region|window]" >&2; exit 2 ;;
