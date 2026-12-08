@@ -15,6 +15,6 @@
       chooser_type = "none";
       output_name = "DP-3";
     };
-    # sway and hyprland each ship their own *-portals.conf
+    # the sway module sets xdg.portal.config.sway (wlr for screencast/screenshot)
   };
 }
