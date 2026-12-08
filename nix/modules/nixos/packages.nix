@@ -8,7 +8,7 @@ in
   shared-packages
   ++ [
     # Desktop applications (that can't be shared easily with MacOS)
-    # anki
+    anki
     adwaita-icon-theme
     blueman
     discord
@@ -34,7 +34,6 @@ in
     jq
     libvterm
     mangohud
-    obs-studio
     pamixer
     pavucontrol
     perf
@@ -67,4 +66,6 @@ in
     wayland
     wayland-protocols
     pciutils
+
+    obsidian
   ]
