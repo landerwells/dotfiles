@@ -11,13 +11,7 @@ in {
     useTextGreeter = true; # keeps boot messages off the greeter's tty
 
     settings = {
-      # Autologin once per boot; sway locks itself straight away (see sway config).
-      initial_session = {
-        command = "env LOCK_AT_START=1 sway";
-        user = "landerwells";
-      };
-
-      # After logout: tuigreet on the console.
+      # tuigreet on the console, at boot and after logout.
       default_session = {
         user = "greeter";
         command = lib.concatStringsSep " " [

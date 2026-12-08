@@ -12,7 +12,6 @@ in
     adwaita-icon-theme
     blueman
     discord
-    firefox
     flatpak
     font-manager
     fontconfig

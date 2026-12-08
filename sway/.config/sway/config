@@ -31,9 +31,6 @@ client.unfocused        #12223f  #020f2a  #6b7a99  #12223f   #12223f
 client.urgent           #d0604a  #d0604a  #020f2a  #d0604a   #d0604a
 
 # --- autostart ---
-# greetd's autologin sets LOCK_AT_START, so the first thing shown is the lock
-# screen. A login through tuigreet does not set it, so it does not lock again.
-exec test -n "$LOCK_AT_START" && $lock
 exec mako
 exec swayidle -w \
     timeout 600 'swaylock -f' \
