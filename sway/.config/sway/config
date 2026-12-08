@@ -33,8 +33,8 @@ client.urgent           #d0604a  #d0604a  #020f2a  #d0604a   #d0604a
 # --- autostart ---
 exec mako
 exec swayidle -w \
-    timeout 600 'swaylock -f' \
-    timeout 900 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+    timeout 1800 'swaylock -f' \
+    timeout 1860 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
     before-sleep 'swaylock -f'
 
 # --- apps ---
