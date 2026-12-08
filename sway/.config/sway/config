@@ -1,13 +1,16 @@
+# Sway does not allow comments at the end of a line: they become part of the value.
+
 # --- vars ---
-set $mod   Mod1          # Alt: windows
-set $ws    Mod4          # Super: workspaces
-set $term  ghostty
-set $menu  rofi -show drun -show-icons
-set $wall  ~/dotfiles/assets/wallpapers/BEAUTY-LANDSCAPE-LAKE-1192023.png
+# Alt for windows, Super for workspaces (same as the old Hyprland binds)
+set $mod Mod1
+set $ws Mod4
+set $term ghostty
+set $menu rofi -show drun -show-icons
+set $lock swaylock -f
 
 # --- output / input ---
 output DP-3 mode 3840x2160@240Hz scale 1.5
-output * bg $wall fill
+output * bg /etc/wallpaper.png fill
 seat * xcursor_theme Adwaita 24
 
 input type:keyboard {
@@ -28,11 +31,13 @@ client.unfocused        #12223f  #020f2a  #6b7a99  #12223f   #12223f
 client.urgent           #d0604a  #d0604a  #020f2a  #d0604a   #d0604a
 
 # --- autostart ---
-exec swaylock -f
+# greetd's autologin sets LOCK_AT_START, so the first thing shown is the lock
+# screen. A login through ReGreet does not set it, so it does not lock again.
+exec test -n "$LOCK_AT_START" && $lock
 exec mako
 exec swayidle -w \
-    timeout 600  'swaylock -f' \
-    timeout 900  'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+    timeout 600 'swaylock -f' \
+    timeout 900 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
     before-sleep 'swaylock -f'
 
 # --- apps ---
@@ -41,8 +46,9 @@ bindsym $mod+b exec firefox
 bindsym $mod+z exec zathura
 bindsym $mod+e exec $term -e yazi
 bindsym $mod+r exec $menu
+bindsym $mod+s exec $menu
 bindsym $mod+w kill
-bindsym $mod+Shift+Escape exec swaylock -f
+bindsym $mod+Shift+Escape exec $lock
 bindsym $mod+Shift+c reload
 bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit sway?' -B 'Exit' 'swaymsg exit'
 
@@ -58,7 +64,8 @@ bindsym $mod+Shift+l move right
 bindsym $mod+f fullscreen
 bindsym $mod+v floating toggle
 bindsym $mod+c move position center
-bindsym $mod+s layout toggle split tabbed
+bindsym $mod+Shift+s layout toggle split tabbed
+# Alt + left drag moves, Alt + right drag resizes (as in Hyprland)
 floating_modifier $mod normal
 
 # --- workspaces ---
@@ -82,21 +89,25 @@ bindsym $mod+$ws+7 move container to workspace number 7
 bindsym $mod+$ws+8 move container to workspace number 8
 bindsym $mod+$ws+9 move container to workspace number 9
 bindsym $mod+$ws+0 move container to workspace number 10
+# Alt + scroll wheel goes through the workspaces in use
+bindsym --whole-window $mod+button4 workspace prev_on_output
+bindsym --whole-window $mod+button5 workspace next_on_output
 
-# --- screenshots (to ~/Pictures and the clipboard) ---
-set $shot ~/Pictures/$(date +%F_%H-%M-%S).png
-bindsym Print            exec grim - | tee $shot | wl-copy
-bindsym $ws+Shift+s      exec grim -g "$(slurp)" - | tee $shot | wl-copy
-bindsym $mod+Print       exec grim -g "$(swaymsg -t get_tree | jq -r '.. | select(.focused?) | .rect | "\(.x),\(.y) \(.width)x\(.height)"')" - | tee $shot | wl-copy
-bindsym $mod+Shift+p     exec hyprpicker -a
+# --- screenshots (~/Pictures + clipboard, see ~/dotfiles/bin/screenshot) ---
+bindsym Print exec ~/dotfiles/bin/screenshot screen
+bindsym $ws+Shift+s exec ~/dotfiles/bin/screenshot region
+bindsym $mod+Print exec ~/dotfiles/bin/screenshot window
+bindsym $mod+Shift+p exec hyprpicker -a
 
 # --- media ---
 bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
 bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
-bindsym --locked XF86AudioMute        exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
-bindsym --locked XF86AudioPlay        exec playerctl play-pause
-bindsym --locked XF86AudioNext        exec playerctl next
-bindsym --locked XF86AudioPrev        exec playerctl previous
+bindsym --locked XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym --locked XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+bindsym --locked XF86AudioPlay exec playerctl play-pause
+bindsym --locked XF86AudioPause exec playerctl play-pause
+bindsym --locked XF86AudioNext exec playerctl next
+bindsym --locked XF86AudioPrev exec playerctl previous
 
 # --- rules ---
 for_window [class="cs2"] allow_tearing yes
@@ -112,7 +123,7 @@ bar {
     colors {
         background #020f2a
         statusline #d8dee9
-        separator  #6b7a99
+        separator #6b7a99
         #                  border   bg       text
         focused_workspace  #e8b04a  #e8b04a  #020f2a
         active_workspace   #12223f  #12223f  #d8dee9

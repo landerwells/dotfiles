@@ -114,11 +114,6 @@ in {
     dconf.enable = true;
     zsh.enable = true;
 
-    hyprland = {
-      enable = true;
-      xwayland.enable = true;
-    };
-
     sway = {
       enable = true;
       wrapperFeatures.gtk = true;
@@ -131,7 +126,8 @@ in {
         grim
         slurp
         wl-clipboard
-        brightnessctl
+        playerctl # media keys
+        libnotify # notify-send, used by bin/screenshot
       ];
     };
 

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# screenshot [screen|region|window]
+# Save to ~/Pictures, copy to the clipboard, and show a notification.
+set -euo pipefail
+
+file="$HOME/Pictures/$(date +%F_%H-%M-%S).png"
+
+case "${1:-screen}" in
+  screen) grim "$file" ;;
+  region) grim -g "$(slurp)" "$file" ;; # Esc in slurp exits non-zero: nothing saved
+  window)
+    rect=$(swaymsg -t get_tree | jq -r '.. | select(.focused? == true) | .rect | "\(.x),\(.y) \(.width)x\(.height)"')
+    grim -g "$rect" "$file"
+    ;;
+  *) echo "usage: screenshot [screen|region|window]" >&2; exit 2 ;;
+esac
+
+wl-copy --type image/png < "$file"
+notify-send -i "$file" "Screenshot" "$(basename "$file")"
