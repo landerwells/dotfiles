@@ -53,4 +53,5 @@ with pkgs; [
   ledger
 
   rustup
+  hugo
 ]

@@ -103,7 +103,7 @@ alias rm='rm -i'
 
 if [[ "$OSTYPE" == darwin* ]]; then
   alias icloud='cd ~/Library/Mobile\ Documents/com~apple~CloudDocs'
-  alias rex='/Applications/Rex\ Beta.app/Contents/Helpers/Rex\ Server.rex/Contents/MacOS/rex'
+  alias rex='/Applications/Rex.app/Contents/Helpers/Rex\ Server.rex/Contents/MacOS/rex'
 fi
 
 source ~/dotfiles/plugins/zsh-autopair/autopair.zsh

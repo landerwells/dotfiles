@@ -1,0 +1,16 @@
+image=/home/landerwells/dotfiles/assets/wallpapers/BEAUTY-LANDSCAPE-LAKE-1192023.png
+scaling=fill
+indicator-radius=80
+indicator-thickness=6
+inside-color=020f2acc
+ring-color=12223f
+key-hl-color=e8b04a
+line-color=00000000
+separator-color=00000000
+text-color=d8dee9
+ring-ver-color=3d8eb3
+inside-ver-color=020f2acc
+ring-wrong-color=d0604a
+inside-wrong-color=020f2acc
+show-failed-attempts
+ignore-empty-password
