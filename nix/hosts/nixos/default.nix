@@ -188,25 +188,8 @@ in {
     };
   };
 
-  # Don't require password for users in `wheel` group for these commands
-  security.sudo = {
-    enable = true;
-    extraRules = [
-      {
-        commands = [
-          {
-            command = "${pkgs.systemd}/bin/reboot";
-            options = ["NOPASSWD"];
-          }
-          {
-            command = "/run/current-system/sw/bin/nixos-rebuild";
-            options = ["NOPASSWD"];
-          }
-        ];
-        groups = ["wheel"];
-      }
-    ];
-  };
+  # No sudo password for wheel (just me).
+  security.sudo.wheelNeedsPassword = false;
 
   services = {
     # Rex server runs as me (so it reads ~/.config/rex) and is exposed to the
