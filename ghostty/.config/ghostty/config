@@ -1,8 +1,6 @@
 font-family = "AnonymicePro Nerd Font Mono"
-font-size = 22
+font-size = 14
 
-theme = Gruvbox Dark
-theme = Apple System Colors Light
 theme = iTerm2 Default
 cursor-style = block
 cursor-style-blink = false

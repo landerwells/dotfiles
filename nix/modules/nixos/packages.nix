@@ -18,9 +18,8 @@ in
     gcc
     ghostty
     gnuplot
-    hyprpaper
     hyprpicker
-    hyprshot
+    jq
     libvterm
     mangohud
     obs-studio
@@ -34,11 +33,9 @@ in
     valgrind
     vlc
     ncdu
-    waybar
     wiremix
     wireplumber
     wl-clipboard
-    xwayland
     # xeyes
     xprop
     zathura

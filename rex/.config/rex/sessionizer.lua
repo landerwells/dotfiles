@@ -1,85 +1,47 @@
--- One picker for sessions on every Rex host (this Mac + saved remotes), plus
--- local projects that don't have a session yet. Labels are "host:name".
--- Sessions come from the Rex app's AppleScript dictionary, which already
--- aggregates all hosts; selecting goes through the same interface.
+-- Simple sessionizer, mirroring rex-session-dispensary.sh: pick a directory
+-- directly under one of the roots, then switch to the session named after it
+-- (creating one rooted there if needed).
+local shell = "com.superlogical.terminal.shell"
 
-local LIST = [[
-tell application "Rex"
-  set out to ""
-  repeat with s in sessions
-    set out to out & (id of s) & tab & (name of s) & tab & (host name of s) & tab & (remote of s) & linefeed
-  end repeat
-  return out
-end tell]]
-
-local SHOW = [[
-on run {sid}
-  tell application "Rex" to show (first session whose id is sid)
-end run]]
-
-local CREATE = [[
-on run {label, dir}
-  tell application "Rex" to new session named label at dir
-end run]]
-
-local function osa(script, ...)
-  local r = rex.exec({ "osascript", "-e", script, ... }, { timeout = 5 })
-  return (r and r.stdout) or ""
+local function basename(path)
+  return path:match("[^/]+$") or path
 end
 
-local function local_hostname()
-  local r = rex.exec({ "hostname", "-s" })
-  return ((r and r.stdout) or "local"):gsub("%s+", "")
-end
-
--- Every session on every host, as picker items. Also returns the names of
--- local sessions so projects that already have one can be skipped.
-local function sessions(here)
-  local items, open = {}, {}
-  for line in osa(LIST):gmatch("[^\n]+") do
-    local id, name, host, remote = line:match("^(.-)\t(.-)\t(.-)\t(.-)$")
-    if id then
-      local is_remote = remote == "true"
-      items[#items + 1] = {
-        id = "session\t" .. id,
-        title = (is_remote and host:match("^[^.]+") or here) .. ":" .. name,
-        icon = is_remote and "globe" or "terminal",
-      }
-      if not is_remote then open[name] = true end
-    end
-  end
-  return items, open
-end
-
--- Git repos 2-3 levels below each root, named relative to the root (prefixed
--- with the root's basename when several roots are configured).
-local function projects(roots, here, open)
+-- Equivalent of: find "${DIRS[@]}" -maxdepth 1 -type d
+local function scan(roots)
   local cmd = { "find" }
-  for _, a in ipairs(roots) do cmd[#cmd + 1] = a end
-  for _, a in ipairs{ "-mindepth", "2", "-maxdepth", "3", "-name", ".git", "-prune" } do
-    cmd[#cmd + 1] = a
-  end
+  for _, root in ipairs(roots) do cmd[#cmd + 1] = root end
+  for _, a in ipairs{ "-maxdepth", "1", "-type", "d" } do cmd[#cmd + 1] = a end
   local r = rex.exec(cmd, { timeout = 5 })  -- non-zero if a root is missing; use what printed
-  local items, seen = {}, {}
-  for line in ((r and r.stdout) or ""):gmatch("[^\n]+") do
-    local dir = line:match("^(.*)/%.git$")
-    if dir and not seen[dir] then
+  local is_root, seen, items = {}, {}, {}
+  for _, root in ipairs(roots) do is_root[root] = true end
+  for dir in ((r and r.stdout) or ""):gmatch("[^\n]+") do
+    -- skip the roots themselves, and dirs reachable from several roots
+    -- (e.g. ~/Developer is also a child of ~); pick ids must be unique
+    if not is_root[dir] and not seen[dir] then
       seen[dir] = true
-      for _, root in ipairs(roots) do
-        if dir:sub(1, #root + 1) == root .. "/" then
-          local name = dir:sub(#root + 2)
-          if #roots > 1 then name = root:match("[^/]+$") .. "/" .. name end
-          if not open[name] then
-            items[#items + 1] = { id = "project\t" .. name .. "\t" .. dir,
-              title = here .. ":" .. name, icon = "folder" }
-          end
-          break
-        end
-      end
+      items[#items + 1] = { id = dir, title = dir, icon = "folder" }
     end
   end
-  table.sort(items, function(a, b) return a.title < b.title end)
   return items
+end
+
+-- Case-insensitive label match, same as rex's own matching.
+local function find_session(label)
+  local want = label:lower()
+  local res = rex.call("session.list")
+  for _, s in ipairs((res and res.sessions) or {}) do
+    if (s.label or ""):lower() == want then return s.session_id end
+  end
+end
+
+local function create_session(label, path)
+  local res = rex.call("session.create", {
+    label = label,
+    initial_windows = { { layout = rex.layout.block{
+      flavor = shell, options = { cwd = path } } } },
+  })
+  return res and res.session_id
 end
 
 local M = {}
@@ -87,26 +49,27 @@ local M = {}
 function M.setup(opts)
   local home = os.getenv("HOME") or ""
   local roots = {}
-  for _, d in ipairs(opts.work_dirs or { "~/work" }) do
+  for _, d in ipairs(opts.work_dirs or { "~/Developer", "~" }) do
     roots[#roots + 1] = (d:gsub("^~", home):gsub("/+$", ""))
   end
 
   rex.action{
-    name = "session_switch", title = "Switch Session…", category = "Sessions",
-    run = function()
-      local here = local_hostname()
-      local items, open = sessions(here)
-      for _, p in ipairs(projects(roots, here, open)) do items[#items + 1] = p end
-
-      local picked, why = rex.ui.pick{ title = "Switch session",
-        placeholder = "host:session", items = items }
-      if picked == nil then
-        if why ~= "cancelled" then rex.log("warn", "session_switch: " .. why) end
-        return
+    name = "project_switch", title = "Switch Project…", category = "Projects",
+    args = { path = "string?" },
+    run = function(ctx, args)
+      local path = args and args.path
+      if not path then
+        local picked, why = rex.ui.pick{ title = "Switch project",
+          placeholder = "Filter directories", items = scan(roots) }
+        if picked == nil then
+          if why ~= "cancelled" then rex.log("warn", "project_switch: " .. why) end
+          return
+        end
+        path = picked
       end
-
-      local kind, a, b = picked:match("^(%a+)\t([^\t]*)\t?(.*)$")
-      if kind == "session" then osa(SHOW, a) else osa(CREATE, a, b) end
+      local label = basename(path)
+      local id = find_session(label) or create_session(label, path)
+      if id then rex.client.queue("session.select", { session_id = id }) end
     end,
   }
 end

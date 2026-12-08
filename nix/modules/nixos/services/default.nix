@@ -1,6 +1,7 @@
 {...}: {
   imports = [
-    ./desktop.nix # Display manager, X server, XDG portal
+    ./desktop.nix # Libinput, portals
+    ./greetd.nix # Autologin into sway, tuigreet after logout
     ./emacs.nix # Emacs daemon
     ./flatpak.nix # Flatpak
     ./openssh.nix # SSH server

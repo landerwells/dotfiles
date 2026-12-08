@@ -119,11 +119,34 @@ in {
       xwayland.enable = true;
     };
 
-    # Enable Sway.
-    # sway = {
-    #   enable = true;
-    #   wrapperFeatures.gtk = true;
-    # };
+    sway = {
+      enable = true;
+      wrapperFeatures.gtk = true;
+      extraOptions = ["--unsupported-gpu"]; # NVIDIA
+      extraPackages = with pkgs; [
+        swaylock
+        swayidle
+        i3status
+        mako
+        grim
+        slurp
+        wl-clipboard
+        brightnessctl
+      ];
+    };
+
+    # GTK and cursor theme, set once for every toolkit
+    dconf.profiles.user.databases = [
+      {
+        settings."org/gnome/desktop/interface" = {
+          color-scheme = "prefer-dark";
+          gtk-theme = "Adwaita-dark";
+          icon-theme = "Adwaita";
+          cursor-theme = "Adwaita";
+          cursor-size = lib.gvariant.mkInt32 24;
+        };
+      }
+    ];
 
     steam = {
       enable = true;
@@ -226,7 +249,7 @@ in {
   services.postgresql.package = pkgs.postgresql_16;
 
   # Packages and Fonts
-  environment.systemPackages = import ../../modules/nixos/packages.nix {inherit pkgs inputs;};
+  environment.systemPackages = (import ../../modules/nixos/packages.nix {inherit pkgs inputs;}) ++ [pkgs.adwaita-icon-theme];
   fonts.packages = import ../../modules/shared/fonts.nix {inherit pkgs inputs;};
 
   virtualisation.virtualbox.host.enable = true;
