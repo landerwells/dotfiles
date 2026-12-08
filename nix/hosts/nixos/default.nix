@@ -97,6 +97,14 @@ in {
 
   programs = {
     gnupg.agent.enable = true;
+
+    # Sway scales the 4K monitor by 1.5; render Firefox a bit smaller than that.
+    # "default" (not locked) so it can still be tweaked in about:config.
+    firefox = {
+      enable = true;
+      preferencesStatus = "default";
+      preferences."layout.css.devPixelsPerPx" = "1.25";
+    };
     zsh.enable = true;
 
     sway = {
