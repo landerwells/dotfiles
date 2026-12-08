@@ -1,0 +1,40 @@
+/* Neutral grey, matching the old swaybar. */
+* {
+  font-family: "JetBrainsMono Nerd Font";
+  font-size: 13px;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+}
+
+window#waybar {
+  background: #111111;
+  color: #bbbbbb;
+}
+
+#workspaces button {
+  padding: 0 8px;
+  min-width: 12px;
+  color: #777777;
+  background: transparent;
+  box-shadow: none;
+}
+
+#workspaces button.active {
+  background: #333333;
+  color: #ffffff;
+}
+
+#workspaces button.urgent {
+  background: #a04040;
+  color: #ffffff;
+}
+
+#pulseaudio,
+#clock {
+  padding: 0 10px;
+}
+
+#pulseaudio {
+  border-right: 1px solid #444444;
+}

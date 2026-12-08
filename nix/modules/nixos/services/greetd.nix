@@ -26,6 +26,6 @@ in {
     };
   };
 
-  # Sway and swaylock read the wallpaper from here.
+  # swaybg (Hyprland autostart) and swaylock read the wallpaper from here.
   environment.etc."wallpaper.png".source = ../../../hosts/nixos/wallpaper.png;
 }

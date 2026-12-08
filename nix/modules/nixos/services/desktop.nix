@@ -10,11 +10,7 @@
   xdg.portal = {
     enable = true;
     extraPortals = [pkgs.xdg-desktop-portal-gtk];
-    wlr.enable = true;
-    wlr.settings.screencast = {
-      chooser_type = "none";
-      output_name = "DP-3";
-    };
-    # the sway module sets xdg.portal.config.sway (wlr for screencast/screenshot)
+    # programs.hyprland adds xdg-desktop-portal-hyprland and its portals.conf.
+    # The share picker is skipped by ~/.config/hypr/xdph.conf (always DP-3).
   };
 }

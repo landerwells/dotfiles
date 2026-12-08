@@ -19,6 +19,18 @@ in
     ghostty
     gnuplot
     hyprpicker
+    # Desktop pieces around Hyprland
+    swaylock
+    swayidle
+    wlopm # screen off/on for swayidle
+    swaybg
+    waybar
+    mako
+    grim
+    slurp
+    wl-clipboard
+    playerctl # media keys
+    libnotify # notify-send, used by bin/screenshot
     jq
     libvterm
     mangohud
