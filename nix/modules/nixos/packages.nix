@@ -9,6 +9,7 @@ in
   ++ [
     # Desktop applications (that can't be shared easily with MacOS)
     # anki
+    adwaita-icon-theme
     blueman
     discord
     firefox
@@ -35,7 +36,6 @@ in
     ncdu
     wiremix
     wireplumber
-    wl-clipboard
     # xeyes
     xprop
     zathura
