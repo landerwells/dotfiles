@@ -1,6 +1,7 @@
 _: [
   "anki"
   "bitwarden"
+  "claude"
   "discord"
   "emacs-app"
   "firefox"

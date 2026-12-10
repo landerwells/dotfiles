@@ -1,16 +1,15 @@
 ;;; $DOOMDIR/config.el -*- lexical-binding: t; -*-
 
-;; TEMPORARY WORKAROUND (added 2026-12-06) -- REMOVE when fixed upstream.
-;; Emacs.app's bundled libgccjit computes -mmacosx-version-min as
-;; (Darwin major - 9), which is 18.0 on macOS 27 and is rejected by clang,
-;; breaking all native-comp ("error invoking gcc driver", e.g. on C-c C-t).
-;; Bump the version after a major macOS upgrade.
-;; To check if it's still needed: comment this out, then run
-;;   emacs --batch --eval '(native-compile (make-temp-file "t" nil ".el" ";; -*- lexical-binding: t -*-\n(defun f () 1)"))'
-;; If it succeeds without this, delete this block.
-;; Upstream: https://github.com/jimeh/emacs-builds/issues/71
-(when (eq system-type 'darwin)
-  (setenv "MACOSX_DEPLOYMENT_TARGET" "27.0"))
+;;; Terminal
+;; Under tmux, Emacs turns on xterm's modifyOtherKeys and tmux then sends
+;; Shift+Space as an extended-key escape sequence. term/xterm.el only decodes
+;; those for a few keys (C-return, S-tab, M-SPC, ...) and S-SPC isn't one of
+;; them, so the leftovers ("u" or "2~") got typed into the buffer. Decode both
+;; tmux formats (extended-keys-format csi-u / xterm) as S-SPC on every tty.
+(defun my/tty-decode-shift-space ()
+  (define-key input-decode-map "\e[32;2u" [?\S-\s])
+  (define-key input-decode-map "\e[27;2;32~" [?\S-\s]))
+(add-hook 'tty-setup-hook #'my/tty-decode-shift-space)
 
 ;;; General Settings
 (setq doom-theme 'doom-gruvbox

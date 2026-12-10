@@ -1,5 +1,20 @@
 ;;; init.el -*- lexical-binding: t; -*-
 
+;; TEMPORARY WORKAROUND (added 2026-12-06) -- REMOVE when fixed upstream.
+;; Emacs.app's bundled libgccjit computes -mmacosx-version-min as
+;; (Darwin major - 9), which is 18.0 on macOS 27 and is rejected by clang,
+;; breaking all native-comp ("error invoking gcc driver", e.g. on C-c C-t).
+;; Bump the version after a major macOS upgrade.
+;; To check if it's still needed: comment this out, then run
+;;   emacs --batch --eval '(native-compile (make-temp-file "t" nil ".el" ";; -*- lexical-binding: t -*-\n(defun f () 1)"))'
+;; If it succeeds without this, delete this block.
+;; Upstream: https://github.com/jimeh/emacs-builds/issues/71
+;; Lives in init.el (not config.el) so it is set before Doom triggers any
+;; trampoline compile; config.el is too late.
+(when (eq system-type 'darwin)
+  (setenv "MACOSX_DEPLOYMENT_TARGET" "27.0"))
+
+
 ;; This file controls what Doom modules are enabled and what order they load
 ;; in. Remember to run 'doom sync' after modifying it!
 
@@ -85,7 +100,7 @@
 
        :checkers
        syntax              ; tasing you for every semicolon you forget
-       ;; (spell +flyspell)   ; tasing you for misspelling mispelling
+       (spell +flyspell)   ; tasing you for misspelling mispelling
        grammar             ; tasing grammar mistake every you make
 
        :tools
@@ -106,7 +121,7 @@
        ;;pass              ; password manager for nerds
        ;;pdf               ; pdf enhancements
        ;;terraform         ; infrastructure as code
-       tmux                ; an API for interacting with tmux
+       ;;tmux                ; an API for interacting with tmux
        tree-sitter         ; syntax and parsing, sitting in a tree...
        ;;upload            ; map local to remote projects via ssh/ftp
 
@@ -183,7 +198,7 @@
        (zig +lsp)         ; C, but simpler
 
        :email
-       (mu4e +org +gmail)
+       ;; (mu4e +org +gmail)
        ;;notmuch
        ;;(wanderlust +gmail)
 
