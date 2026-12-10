@@ -44,6 +44,30 @@ o.completeopt = "menu,menuone,noselect,fuzzy,popup" -- <C-y> accepts, <C-n>/<C-p
 
 vim.opt.isfname:append("@-@") -- allow "@" in `gf` paths (e.g. node_modules/@scope)
 
+-- Builtin fuzzy finder: the cmdline completion popup opens as you type
+-- (`:find`, `:b`, `:h`, `:Note`, ...) and matches fuzzily. See :h wildtrigger.
+o.wildmode = "noselect:lastused,full"
+o.wildoptions = "pum,fuzzy"
+o.wildignore = ".git/*,node_modules/*,target/*,build/*"
+o.grepprg = "rg --vimgrep --smart-case" -- the default adds -uu (searches .git)
+
+---`:find` lists the project with ripgrep (respects .gitignore), fuzzy-filtered.
+local find_cache = {}
+function _G.Findfunc(arg, cmdcomplete)
+  local cwd = vim.uv.cwd()
+  if not cmdcomplete or not find_cache[cwd] then
+    find_cache = { [cwd] = vim.fn.systemlist({ "rg", "--files", "--hidden", "--glob", "!.git" }) }
+  end
+  return arg == "" and find_cache[cwd] or vim.fn.matchfuzzy(find_cache[cwd], arg)
+end
+o.findfunc = "v:lua.Findfunc"
+
+vim.api.nvim_create_autocmd("CmdlineChanged", {
+  group = vim.api.nvim_create_augroup("user.wildtrigger", {}),
+  pattern = ":",
+  callback = function() vim.fn.wildtrigger() end,
+})
+
 -- PLUGINS -------------------------------------------------------------------
 
 vim.pack.add({
@@ -51,6 +75,8 @@ vim.pack.add({
   { src = "https://github.com/stevearc/oil.nvim" },
   { src = "https://github.com/tpope/vim-surround.git" },
   { src = "https://github.com/windwp/nvim-autopairs.git" },
+  -- The one thing Neovim can't do builtin: a popup of pending keymaps.
+  { src = "https://github.com/folke/which-key.nvim.git" },
 })
 
 vim.cmd.colorscheme("gruvbox")
@@ -64,6 +90,37 @@ require("oil").setup({
     ["<C-l>"] = false,
     ["<C-p>"] = false,
   },
+})
+
+-- Space-menu like Helix / Doom: press <leader> and wait to see every
+-- binding with its description. Groups only need a name here; the keymaps
+-- themselves are declared below with plain vim.keymap.set + `desc`.
+local wk = require("which-key")
+wk.setup({
+  preset = "helix",
+  delay = function(ctx) return ctx.plugin and 0 or 150 end,
+  icons = { mappings = false },
+})
+wk.add({
+  { "<leader>c", group = "code" },
+  { "<leader>m", group = "markdown" },
+  { "<leader>n", group = "notes" },
+  { "<leader>p", group = "plugins" },
+  { "<leader>s", group = "search" },
+  { "<leader>?", function() wk.show({ global = false }) end, desc = "Buffer keymaps" },
+})
+
+-- NOTES ---------------------------------------------------------------------
+-- Plain Markdown files in a directory; no app required. Every option and its
+-- default is documented at the top of lua/notes/init.lua.
+
+local notes = require("notes")
+notes.setup({
+  dir = "~/Notes",
+  daily_dir = "daily",
+  daily_format = "%Y-%m-%d",
+  inbox_dir = "",
+  link_style = "markdown", -- or "wiki"
 })
 
 -- KEYMAPS -------------------------------------------------------------------
@@ -116,6 +173,42 @@ local function jump_pair()
 end
 
 map("n", "<leader>o", jump_pair, { desc = "Jump to paired file" })
+
+-- Finding things (builtin cmdline completion + quickfix)
+local function cmdline(text)
+  return function() vim.api.nvim_feedkeys(":" .. text, "n", false) end
+end
+local function grep_prompt()
+  vim.ui.input({ prompt = "Grep: " }, function(input)
+    if input and input ~= "" then
+      vim.cmd("silent grep! " .. vim.fn.escape(vim.fn.shellescape(input), "%#|"))
+      vim.cmd("botright cwindow")
+    end
+  end)
+end
+map("n", "<leader><leader>", cmdline("find "), { desc = "Find file" })
+map("n", "<leader>,", cmdline("buffer "), { desc = "Switch buffer" })
+map("n", "<leader>/", grep_prompt, { desc = "Grep project" })
+map("n", "<leader>sf", cmdline("find "), { desc = "Files" })
+map("n", "<leader>sb", cmdline("buffer "), { desc = "Buffers" })
+map("n", "<leader>sg", grep_prompt, { desc = "Grep project" })
+map("n", "<leader>sh", cmdline("help "), { desc = "Help tags" })
+map("n", "<leader>so", cmdline("browse oldfiles"), { desc = "Recent files" })
+map("n", "<leader>sk", function() wk.show({ global = true }) end, { desc = "All keymaps" })
+map("n", "<leader>sq", "<cmd>botright copen<cr>", { desc = "Quickfix list" })
+
+-- Notes
+map("n", "<leader>nd", function() notes.daily(0) end, { desc = "Today's note" })
+map("n", "<leader>ny", function() notes.daily(-1) end, { desc = "Yesterday's note" })
+map("n", "<leader>nt", function() notes.daily(1) end, { desc = "Tomorrow's note" })
+map("n", "<leader>nh", function() notes.daily_step(-1) end, { desc = "Previous daily note" })
+map("n", "<leader>nl", function() notes.daily_step(1) end, { desc = "Next daily note" })
+map("n", "<leader>nc", function() require("notes.calendar").open() end, { desc = "Calendar" })
+map("n", "<leader>nf", notes.find, { desc = "Find note" })
+map("n", "<leader>ns", notes.grep, { desc = "Search notes" })
+map("n", "<leader>nn", notes.new, { desc = "New note" })
+map("n", "<leader>nb", notes.show_backlinks, { desc = "Backlinks" })
+map("n", "<leader>no", function() vim.cmd.edit(notes.root()) end, { desc = "Open notes directory" })
 
 -- AUTOCOMMANDS --------------------------------------------------------------
 
@@ -309,11 +402,18 @@ local servers = {
     on_init = complete_as_you_type,
   },
 
-  -- Markdown / Obsidian vault
+  -- Markdown notes: completion of links/headings, references, rename,
+  -- broken-link diagnostics. Anything under the notes dir shares one root.
   markdown_oxide = {
     cmd = { "markdown-oxide" },
     filetypes = { "markdown" },
-    root_markers = { ".obsidian", ".moxide.toml", ".git" },
+    root_dir = function(bufnr, on_dir)
+      local file = vim.api.nvim_buf_get_name(bufnr)
+      if vim.fs.relpath(notes.root(), file) then
+        return on_dir(notes.root())
+      end
+      on_dir(vim.fs.root(bufnr, { ".moxide.toml", ".git" }) or vim.fs.dirname(file))
+    end,
     capabilities = {
       -- lets the server notice files created/renamed outside the buffer
       workspace = { didChangeWatchedFiles = { dynamicRegistration = true } },

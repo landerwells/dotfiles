@@ -5,8 +5,7 @@
 with pkgs; [
   claude-code
   alejandra
-  aspell
-  aspellDicts.en
+  (aspellWithDicts (d: [d.en])) # plain aspell can't find nix-store dicts
   bc
   bear
   btop

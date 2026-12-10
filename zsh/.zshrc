@@ -1,3 +1,13 @@
+# Doom Emacs CLI
+export PATH="$HOME/.config/emacs/bin:$PATH"
+
+# Rex (libghostty) reports xterm-256color, which lacks undercurl (Smulx), so
+# Emacs can't draw wavy underlines. Use a local terminfo entry that adds it.
+# Source: terminfo/xterm-256color-ul.src (compile: tic -x -o ~/.terminfo <file>)
+if [[ $TERM_PROGRAM == rex && $TERM == xterm-256color ]] && infocmp xterm-256color-ul &>/dev/null; then
+  export TERM=xterm-256color-ul
+fi
+
 # Add your completions directory (create it first: mkdir -p ~/.zfunc)
 fpath=(~/.zfunc $fpath)
 

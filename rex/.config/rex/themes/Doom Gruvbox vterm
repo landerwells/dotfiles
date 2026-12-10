@@ -1,0 +1,27 @@
+# Doom Emacs `doom-gruvbox` as rendered in vterm.
+# Normal colors: doom's term-color-* faces. Bright colors: doom's
+# ansi-color-bright-* faces (doom-lighten 0.15). Background is bg-alt,
+# which solaire-mode applies to vterm buffers (darker than normal #282828).
+background = #1d2021
+foreground = #ebdbb2
+cursor-color = #ffffff
+cursor-text = #1d2021
+selection-background = #504945
+selection-foreground = #ebdbb2
+
+palette = 0=#0d1011
+palette = 1=#fb4934
+palette = 2=#b8bb26
+palette = 3=#fabd2f
+palette = 4=#83a598
+palette = 5=#b16286
+palette = 6=#8ec07c
+palette = 7=#fbf1c7
+palette = 8=#928374
+palette = 9=#fb6452
+palette = 10=#c2c546
+palette = 11=#fac64e
+palette = 12=#95b2a7
+palette = 13=#bc7998
+palette = 14=#9ec98f
+palette = 15=#fbf1c7
