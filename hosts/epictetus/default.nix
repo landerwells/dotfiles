@@ -99,6 +99,9 @@
     __GL_VRR_ALLOWED = "1";
   };
 
+  # swaybg (Hyprland autostart) and swaylock read the wallpaper from here.
+  environment.etc."wallpaper.png".source = ./wallpaper.png;
+
   hardware = {
     bluetooth = {
       enable = true;

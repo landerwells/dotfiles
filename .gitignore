@@ -1,15 +1,18 @@
 result
 result-*
 .direnv/
-config/doom/.config/doom/private/
+stow/doom/.config/doom/private/
 
 # Private notes; the repo is public
 /PLAN.md
 /plan.org
 /password-management-spec.md
-nix/*-PLAN.md
+/*-PLAN.md
 
 # App-generated state
-config/doom/.config/doom/custom.el
-config/karabiner/.config/karabiner/automatic_backups/
+stow/doom/.config/doom/custom.el
+stow/karabiner/.config/karabiner/automatic_backups/
 *.sync-conflict-*
+
+# Syncthing marker (dotfiles are no longer synced)
+.stfolder/

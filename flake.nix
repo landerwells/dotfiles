@@ -52,16 +52,31 @@
     # sudo nixos-rebuild switch --flake ~/dotfiles
     nixosConfigurations.epictetus = nixpkgs.lib.nixosSystem {
       inherit specialArgs;
-      modules = [./nix/hosts/nixos revision];
+      modules = [./hosts/epictetus revision];
     };
 
-    # sudo darwin-rebuild switch --flake ~/dotfiles#macos
-    darwinConfigurations.macos = darwin.lib.darwinSystem {
+    # sudo darwin-rebuild switch --flake ~/dotfiles#macbook
+    darwinConfigurations.macbook = darwin.lib.darwinSystem {
       inherit specialArgs;
-      modules = [./nix/hosts/darwin revision];
+      modules = [./hosts/macbook revision];
     };
 
     formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.alejandra);
+
+    # nix flake check
+    checks = forAllSystems (system: let
+      pkgs = nixpkgs.legacyPackages.${system};
+      lint = name: pkg: cmd:
+        pkgs.runCommand name {nativeBuildInputs = [pkg];} ''
+          cd ${self}
+          ${cmd}
+          touch $out
+        '';
+    in {
+      format = lint "format" pkgs.alejandra "alejandra --check .";
+      statix = lint "statix" pkgs.statix "statix check .";
+      deadnix = lint "deadnix" pkgs.deadnix "deadnix --fail .";
+    });
 
     devShells = forAllSystems (system: {
       default = with nixpkgs.legacyPackages.${system};
