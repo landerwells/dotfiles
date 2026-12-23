@@ -116,7 +116,7 @@ if [[ "$OSTYPE" == darwin* ]]; then
   alias rex='/Applications/Rex.app/Contents/Helpers/Rex\ Server.rex/Contents/MacOS/rex'
 fi
 
-# Plugins come from nixpkgs (nix/modules/shared/packages.nix) and update with
+# Plugins come from nixpkgs (modules/shared/packages.nix) and update with
 # the flake. Syntax highlighting must stay last.
 for plugin in \
   zsh/zsh-autopair/autopair.zsh \

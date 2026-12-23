@@ -34,7 +34,4 @@ in {
     allowAnyUser = true; # setuid wrapper so swayidle/keybind can run it
     muteKernelMessages = true;
   };
-
-  # swaybg (Hyprland autostart) reads the wallpaper from here.
-  environment.etc."wallpaper.png".source = ../../hosts/nixos/wallpaper.png;
 }
