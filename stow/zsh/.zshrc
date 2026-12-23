@@ -8,11 +8,11 @@ if [[ $TERM_PROGRAM == rex && $TERM == xterm-256color ]] && infocmp xterm-256col
   export TERM=xterm-256color-ul
 fi
 
-# Add your completions directory (create it first: mkdir -p ~/.zfunc)
-fpath=(~/.zfunc $fpath)
+# Extra completions (e.g. _rex), kept out of $HOME
+fpath=(~/.local/share/zsh/site-functions $fpath)
 
 # Load and initialize the completion system
-autoload -Uz compinit && compinit
+autoload -Uz compinit && compinit -d ~/.cache/zsh/zcompdump
 
 HISTSIZE=100000
 SAVEHIST=100000

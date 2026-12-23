@@ -1,0 +1,11 @@
+" System Vim (used as MANPAGER; `vim` in the shell is nvim). Vim 9.1.0327+
+" reads this from ~/.config/vim when ~/.vimrc and ~/.vim don't exist.
+
+" Having a vimrc disables defaults.vim; keep its behaviour.
+unlet! skip_defaults_vim
+source $VIMRUNTIME/defaults.vim
+
+" Keep state and plugins out of $HOME (and out of this stowed directory).
+set viminfofile=~/.local/state/vim/viminfo
+set packpath^=~/.local/share/vim
+let g:netrw_home = expand('~/.local/state/vim')
