@@ -8,3 +8,8 @@ config/doom/.config/doom/private/
 /plan.org
 /password-management-spec.md
 nix/*-PLAN.md
+
+# App-generated state
+config/doom/.config/doom/custom.el
+config/karabiner/.config/karabiner/automatic_backups/
+*.sync-conflict-*
