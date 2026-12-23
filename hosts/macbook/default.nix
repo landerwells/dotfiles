@@ -12,6 +12,13 @@
 
   users.users.${user}.home = "/Users/${user}";
 
+  # ~/.zshrc runs compinit itself (with its dump in ~/.cache/zsh); the
+  # /etc/zshrc one would run it twice and write ~/.zcompdump.
+  programs.zsh = {
+    enableCompletion = false;
+    enableBashCompletion = false;
+  };
+
   nix = {
     settings.trusted-users = ["@admin"];
     gc = {
