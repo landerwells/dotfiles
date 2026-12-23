@@ -1,7 +1,8 @@
 font-family = "AnonymicePro Nerd Font Mono"
 font-size = 14
 
-theme = iTerm2 Default
+# Same file as rex (themes/ links to ~/.config/rex/themes)
+theme = Doom Gruvbox vterm
 cursor-style = block
 cursor-style-blink = false
 shell-integration-features = cursor,sudo,title

@@ -12,17 +12,13 @@
     font-manager
     pavucontrol
     wiremix
+    bluetui # bar bluetooth icon
     mangohud
 
     # Desktop pieces around Hyprland
     adwaita-icon-theme
     hyprpicker
-    swayidle
-    wlopm # screen off/on for swayidle
-    swaybg
-    waybar
-    mako
-    rofi
+    quickshell # bar, notifications, launcher, lock, wallpaper
     grim
     slurp
     wl-clipboard

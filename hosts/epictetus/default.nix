@@ -97,9 +97,10 @@
     __GLX_VENDOR_LIBRARY_NAME = "nvidia";
     __GL_GSYNC_ALLOWED = "1";
     __GL_VRR_ALLOWED = "1";
+    CUDA_CACHE_PATH = "$HOME/.cache/nv"; # not ~/.nv
   };
 
-  # swaybg (Hyprland autostart) and swaylock read the wallpaper from here.
+  # Quickshell's wallpaper and lock screen read it from here.
   environment.etc."wallpaper.png".source = ./wallpaper.png;
 
   hardware = {
