@@ -1,5 +1,5 @@
 # Doom Emacs CLI
-export PATH="$HOME/.config/emacs/bin:$PATH"
+export PATH="$HOME/dotfiles/bin:$HOME/.config/emacs/bin:$PATH"
 
 # Rex (libghostty) reports xterm-256color, which lacks undercurl (Smulx), so
 # Emacs can't draw wavy underlines. Use a local terminfo entry that adds it.
