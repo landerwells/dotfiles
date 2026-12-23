@@ -11,7 +11,6 @@
     cmake
     coreutils
     dig
-    direnv
     emscripten
     fd
     ffmpeg
