@@ -1,71 +1,49 @@
-{
-  pkgs,
-  inputs,
-}:
-with pkgs; let
-  shared-packages = import ../shared/packages.nix {inherit pkgs inputs;};
-in
-  shared-packages
-  ++ [
-    # Desktop applications (that can't be shared easily with MacOS)
+{pkgs, ...}: {
+  environment.systemPackages = with pkgs; [
+    # Desktop applications
     anki
-    adwaita-icon-theme
-    blueman
+    calibre
     discord
-    flatpak
-    font-manager
-    fontconfig
-    gcc
     ghostty
-    gnuplot
-    hyprpicker
+    obsidian
+    spotify
+    vlc
+    zathura
+    font-manager
+    pavucontrol
+    wiremix
+    mangohud
+
     # Desktop pieces around Hyprland
-    swaylock
+    adwaita-icon-theme
+    hyprpicker
     swayidle
     wlopm # screen off/on for swayidle
     swaybg
     waybar
     mako
+    rofi
     grim
     slurp
     wl-clipboard
     playerctl # media keys
     libnotify # notify-send, used by bin/screenshot
-    jq
-    libvterm
-    mangohud
     pamixer
-    pavucontrol
+    xprop
+
+    # Tools
+    fontconfig
+    gcc
+    gnuplot
+    jq
+    ncdu
+    pciutils
     perf
-    rofi
-    spotify
     unixtools.ifconfig
     unixtools.netstat
     valgrind
-    vlc
-    ncdu
-    wiremix
-    wireplumber
-    # xeyes
-    xprop
-    zathura
-    # zotero
-
+    vulkan-tools
     man-pages
     man-pages-posix
-
-    alsa-lib
-    libGL
-    libx11
-    libxcursor
-    libxi
-    libxkbcommon
-    libxrandr
-    vulkan-loader
-    vulkan-tools
-    wayland
-    wayland-protocols
-    pciutils
-
-    obsidian
-  ]
+  ];
+}

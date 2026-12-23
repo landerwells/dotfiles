@@ -1,0 +1,67 @@
+{
+  description = "NixOS (epictetus) and macOS systems";
+
+  inputs = {
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    agenix = {
+      url = "github:ryantm/agenix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    apple-fonts = {
+      url = "github:Lyndeno/apple-fonts.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    darwin = {
+      url = "github:nix-darwin/nix-darwin/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nix-homebrew.url = "github:zhaofengli-wip/nix-homebrew";
+    homebrew-core = {
+      url = "github:homebrew/homebrew-core";
+      flake = false;
+    };
+    homebrew-cask = {
+      url = "github:homebrew/homebrew-cask";
+      flake = false;
+    };
+    homebrew-nikitabobko-tap = {
+      url = "github:nikitabobko/homebrew-tap";
+      flake = false;
+    };
+  };
+
+  outputs = {
+    nixpkgs,
+    darwin,
+    ...
+  } @ inputs: let
+    specialArgs = {
+      inherit inputs;
+      user = "landerwells";
+    };
+    forAllSystems = nixpkgs.lib.genAttrs ["x86_64-linux" "aarch64-darwin"];
+  in {
+    # sudo nixos-rebuild switch --flake ~/dotfiles
+    nixosConfigurations.epictetus = nixpkgs.lib.nixosSystem {
+      inherit specialArgs;
+      modules = [./nix/hosts/nixos];
+    };
+
+    # sudo darwin-rebuild switch --flake ~/dotfiles#macos
+    darwinConfigurations.macos = darwin.lib.darwinSystem {
+      inherit specialArgs;
+      modules = [./nix/hosts/darwin];
+    };
+
+    formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.alejandra);
+
+    devShells = forAllSystems (system: {
+      default = with nixpkgs.legacyPackages.${system};
+        mkShell {packages = [git nixd alejandra];};
+    });
+  };
+}

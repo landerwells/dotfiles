@@ -1,102 +1,52 @@
 {
   config,
   lib,
-  inputs,
   pkgs,
+  user,
   ...
-}: let
-  user = "landerwells";
-  sshKeys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIqnqCb9HNWRQ2zZYaGFXJJ85W4IKKA9U0rci1A3dMNa"
-  ];
-in {
+}: {
   imports = [
+    ./hardware.nix
     ../../modules/shared
-    ../../modules/nixos/services
+    ../../modules/nixos
   ];
 
-  # Use the systemd-boot EFI boot loader.
-  boot = {
-    loader = {
-      systemd-boot = {
-        enable = true;
-        configurationLimit = 42;
-      };
-      efi.canTouchEfiVariables = true;
+  boot.loader = {
+    systemd-boot = {
+      enable = true;
+      configurationLimit = 42;
     };
-    initrd.availableKernelModules = ["xhci_pci" "ahci" "nvme" "usbhid" "usb_storage" "sd_mod"];
-    initrd.kernelModules = [];
-    kernelModules = ["kvm-intel"];
-    extraModulePackages = [];
-
-    # Gaming responsiveness: avoid expensive disk-swap clustering under memory pressure.
-    kernel.sysctl = {
-      "vm.page-cluster" = 0;
-    };
+    efi.canTouchEfiVariables = true;
   };
 
-  fileSystems."/" = {
-    device = "/dev/disk/by-uuid/ecbccafc-ad68-4400-8217-842f581f6bd3";
-    fsType = "ext4";
+  networking = {
+    hostName = "epictetus";
+    networkmanager.enable = true;
   };
+  time.timeZone = "America/Chicago";
+  i18n.defaultLocale = "en_US.UTF-8";
+  documentation.man.cache.enable = true;
 
-  fileSystems."/boot" = {
-    device = "/dev/disk/by-uuid/C449-E511";
-    fsType = "vfat";
-    options = ["fmask=0077" "dmask=0077"];
-  };
-
-  swapDevices = [
-    {device = "/dev/disk/by-uuid/e4c1e732-6560-4742-b6da-ec24fa26134f";}
-  ];
+  nix.settings.trusted-users = ["@wheel"];
 
   # CS2 was forcing the machine into disk swap. Prefer fast compressed RAM swap
-  # and keep the existing disk swap only as a low-priority fallback.
+  # and keep the disk swap only as a low-priority fallback; skip expensive
+  # swap-in clustering under memory pressure.
   zramSwap = {
     enable = true;
     algorithm = "zstd";
     memoryPercent = 100;
     priority = 100;
   };
+  boot.kernel.sysctl."vm.page-cluster" = 0;
 
   # intel_pstate only exposes "powersave" and "performance" on this CPU.
   # CS2 was running with every core on powersave, unlike typical Windows gaming mode.
   powerManagement.cpuFreqGovernor = "performance";
 
-  # Hardware platform
-  nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
-
-  documentation.man.cache.enable = true;
-
-  networking = {
-    networkmanager.enable = true;
-    hostName = "epictetus";
-    firewall.enable = true;
-  };
-
-  # Set your time zone.
-  time.timeZone = "America/Chicago";
-
-  i18n.defaultLocale = "en_US.UTF-8";
-
-  nix = {
-    nixPath = ["nixos-config=/home/${user}/.local/share/src/nixos-config:/etc/nixos"];
-    settings = {
-      allowed-users = [user];
-      trusted-users = ["@admin" user];
-      trusted-public-keys = ["cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="];
-    };
-
-    package = pkgs.nix;
-    extraOptions = ''
-      experimental-features = nix-command flakes
-    '';
-
-    optimise.automatic = true;
-  };
-
   programs = {
     gnupg.agent.enable = true;
+    zsh.enable = true;
 
     # Hyprland scales the 4K monitor by 1.5; render Firefox a bit smaller than that.
     # "default" (not locked) so it can still be tweaked in about:config.
@@ -105,7 +55,6 @@ in {
       preferencesStatus = "default";
       preferences."layout.css.devPixelsPerPx" = "1.25";
     };
-    zsh.enable = true;
 
     hyprland = {
       enable = true;
@@ -132,11 +81,9 @@ in {
     };
     gamemode = {
       enable = true;
-      settings = {
-        general = {
-          renice = 10;
-          softrealtime = "auto";
-        };
+      settings.general = {
+        renice = 10;
+        softrealtime = "auto";
       };
     };
   };
@@ -153,67 +100,39 @@ in {
   };
 
   hardware = {
-    bluetooth.enable = true;
-    bluetooth.powerOnBoot = true;
-
+    bluetooth = {
+      enable = true;
+      powerOnBoot = true;
+    };
     enableAllFirmware = true;
     graphics.enable = true;
-    cpu.intel.updateMicrocode = true;
-
     nvidia = {
-      modesetting.enable = true; # Enable modesetting required by newer desktops
-      powerManagement.enable = false;
-      powerManagement.finegrained = false;
       open = true;
-      nvidiaSettings = true;
       package = config.boot.kernelPackages.nvidiaPackages.stable;
     };
   };
 
-  # It's me, it's you, it's everyone
-  users.users = {
-    ${user} = {
-      isNormalUser = true;
-      extraGroups = ["networkmanager" "wheel" "audio" "vboxusers" "gamemode"];
-      shell = pkgs.zsh;
-      openssh.authorizedKeys.keys = sshKeys;
-    };
-
-    root = {
-      openssh.authorizedKeys.keys = sshKeys;
-    };
+  users.users.${user} = {
+    isNormalUser = true;
+    extraGroups = ["networkmanager" "wheel" "vboxusers" "gamemode"];
+    shell = pkgs.zsh;
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIqnqCb9HNWRQ2zZYaGFXJJ85W4IKKA9U0rci1A3dMNa"
+    ];
   };
 
   # No sudo password for wheel (just me).
   security.sudo.wheelNeedsPassword = false;
 
-  services = {
-    # Rex server runs as me (so it reads ~/.config/rex) and is exposed to the
-    # tailnet through the host's tailscaled (modules/nixos/services/tailscale.nix).
-    # The module's rex-tailscale-serve unit waits for tailscaled to connect, so
-    # the server is reachable after boot without `rex server tailscale on`.
-    rex = {
-      enable = true;
-      inherit user;
-      group = "users";
-      tailscaleServe.enable = true;
-    };
-
-    immich = {
-      enable = true;
-      port = 2283;
-      host = "0.0.0.0";
-    };
-
-    postgresql.package = pkgs.postgresql_16;
+  # Rex server runs as me (so it reads ~/.config/rex) and is exposed to the
+  # tailnet through tailscaled. The module's rex-tailscale-serve unit waits for
+  # tailscaled, so the server is reachable after boot.
+  services.rex = {
+    enable = true;
+    inherit user;
+    group = "users";
+    tailscaleServe.enable = true;
   };
-
-  # swaylock needs its own PAM service (the sway module used to add it).
-  security.pam.services.swaylock = {};
-
-  # Packages and Fonts
-  environment.systemPackages = import ../../modules/nixos/packages.nix {inherit pkgs inputs;};
-  fonts.packages = import ../../modules/shared/fonts.nix {inherit pkgs inputs;};
 
   virtualisation.virtualbox.host.enable = true;
 

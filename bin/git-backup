@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-host=_git@fugu
+host=_git@seneca
 
 cd ~/repos
 
