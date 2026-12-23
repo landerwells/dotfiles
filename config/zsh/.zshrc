@@ -126,7 +126,6 @@ for plugin in \
 done
 unset plugin
 
-eval "$(direnv hook zsh)"
 eval "$(gh completion -s zsh)"
 
 export MANPAGER="vim -M +MANPAGER -c 'map q :q<CR>' -"

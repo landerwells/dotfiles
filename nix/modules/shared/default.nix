@@ -12,6 +12,9 @@
   # share/zsh, so link it into /run/current-system/sw explicitly.
   environment.pathsToLink = ["/share/zsh-syntax-highlighting"];
 
+  # Installs direnv with nix-direnv and hooks it into zsh via /etc/zshrc.
+  programs.direnv.enable = true;
+
   fonts.packages = with pkgs.nerd-fonts; [
     fantasque-sans-mono
     gohufont
