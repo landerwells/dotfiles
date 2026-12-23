@@ -7,6 +7,8 @@
 
   nixpkgs.config.allowUnfree = true;
   nix.settings.experimental-features = ["nix-command" "flakes"];
+  # Profiles and channels under ~/.local/state, not ~/.nix-profile, ~/.nix-defexpr.
+  nix.settings.use-xdg-base-directories = true;
 
   # zsh-syntax-highlighting installs to share/zsh-syntax-highlighting rather than
   # share/zsh, so link it into /run/current-system/sw explicitly.
