@@ -35,9 +35,9 @@ in {
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
-        # tailscaled may still be starting ("unexpected state: NoState").
-        Restart = "on-failure";
-        RestartSec = 5;
+          # tailscaled may still be starting ("unexpected state: NoState").
+          Restart = "on-failure";
+          RestartSec = 5;
           ExecStart = "${tailscale} serve --bg --https=${toString port} http://127.0.0.1:${toString port}";
           ExecStop = "${tailscale} serve --https=${toString port} off";
         };

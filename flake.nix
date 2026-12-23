@@ -35,6 +35,7 @@
   };
 
   outputs = {
+    self,
     nixpkgs,
     darwin,
     ...
@@ -43,18 +44,21 @@
       inherit inputs;
       user = "landerwells";
     };
+    # `nixos-version --configuration-revision` / `darwin-version` show the
+    # commit each generation was built from.
+    revision = {system.configurationRevision = self.rev or self.dirtyRev or null;};
     forAllSystems = nixpkgs.lib.genAttrs ["x86_64-linux" "aarch64-darwin"];
   in {
     # sudo nixos-rebuild switch --flake ~/dotfiles
     nixosConfigurations.epictetus = nixpkgs.lib.nixosSystem {
       inherit specialArgs;
-      modules = [./nix/hosts/nixos];
+      modules = [./nix/hosts/nixos revision];
     };
 
     # sudo darwin-rebuild switch --flake ~/dotfiles#macos
     darwinConfigurations.macos = darwin.lib.darwinSystem {
       inherit specialArgs;
-      modules = [./nix/hosts/darwin];
+      modules = [./nix/hosts/darwin revision];
     };
 
     formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.alejandra);
