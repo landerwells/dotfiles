@@ -1,2 +1,10 @@
-config/doom/private/
+result
+result-*
 .direnv/
+config/doom/.config/doom/private/
+
+# Private notes; the repo is public
+/PLAN.md
+/plan.org
+/password-management-spec.md
+nix/*-PLAN.md

@@ -1,30 +1,20 @@
 {
-  config,
-  pkgs,
   inputs,
+  pkgs,
+  user,
   ...
-}: let
-  user = "landerwells";
-in {
+}: {
   imports = [
     ../../modules/shared
+    inputs.nix-homebrew.darwinModules.nix-homebrew
   ];
 
+  nixpkgs.hostPlatform = "aarch64-darwin";
+
+  users.users.${user}.home = "/Users/${user}";
+
   nix = {
-    package = pkgs.nix;
-
-    # It me
-    # users.users.${user} = {
-    #   name = "${user}";
-    #   home = "/Users/${user}";
-    #   isHidden = false;
-    #   shell = pkgs.zsh;
-    # };
-
-    settings = {
-      trusted-users = ["@admin" "${user}"];
-    };
-
+    settings.trusted-users = ["@admin"];
     gc = {
       automatic = true;
       interval = {
@@ -34,38 +24,48 @@ in {
       };
       options = "--delete-older-than 30d";
     };
-
-    extraOptions = ''
-      experimental-features = nix-command flakes
-    '';
   };
 
-  environment.systemPackages = import ../../modules/darwin/packages.nix {inherit pkgs inputs;};
-  fonts.packages = import ../../modules/shared/fonts.nix {inherit pkgs inputs;};
+  nix-homebrew = {
+    inherit user;
+    enable = true;
+    taps = {
+      "homebrew/homebrew-core" = inputs.homebrew-core;
+      "homebrew/homebrew-cask" = inputs.homebrew-cask;
+      "nikitabobko/homebrew-tap" = inputs.homebrew-nikitabobko-tap;
+    };
+    mutableTaps = false;
+    autoMigrate = true;
+    trust.casks = ["nikitabobko/tap/aerospace"];
+  };
 
   homebrew = {
     enable = true;
-    casks = pkgs.callPackage ../../modules/darwin/casks.nix {};
+    casks = [
+      "anki"
+      "bitwarden"
+      "claude"
+      "discord"
+      "emacs-app"
+      "firefox"
+      "ghostty"
+      "karabiner-elements"
+      "linearmouse"
+      "maccy"
+      "nikitabobko/tap/aerospace"
+      "obsidian"
+      "steam"
+      "syncthing-app"
+      "tailscale-app"
+      "vorssaint"
+    ];
     # cleanup left unset (not "uninstall"): running `brew bundle`'s install and
     # cleanup together in one invocation (which is what onActivation.cleanup
     # triggers) hits a Homebrew bug where its cask-name cache gets stale and it
     # wrongly thinks already-installed casks aren't declared, so it tries to
     # uninstall them all. Run `brew bundle cleanup --force` by hand instead if
     # you actually want to prune untracked casks.
-    onActivation.extraEnv = {
-      HOMEBREW_BUNDLE_ADOPT = "1";
-    };
-
-    # These app IDs are from using the mas CLI app
-    # mas = mac app store
-    # https://github.com/mas-cli/mas
-    #
-    # $ nix shell nixpkgs#mas
-    # $ mas search <app name>
-    #
-    # If you have previously added these apps to your Mac App Store profile (but not installed them on this system),
-    # you may receive an error message "Redownload Unavailable with This Apple ID".
-    # This message is safe to ignore. (https://github.com/dustinlyons/nixos-config/issues/83)
+    onActivation.extraEnv.HOMEBREW_BUNDLE_ADOPT = "1";
   };
 
   system = {
@@ -86,10 +86,6 @@ in {
         ApplePressAndHoldEnabled = false;
         AppleShowAllExtensions = true;
         NSWindowShouldDragOnGesture = true;
-
-        # KeyRepeat = 2; # Values: 120, 90, 60, 30, 12, 6, 2
-        # InitialKeyRepeat = 15; # Values: 120, 94, 68, 35, 25, 15
-
         "com.apple.mouse.tapBehavior" = 1;
         "com.apple.sound.beep.volume" = 0.0;
         "com.apple.sound.beep.feedback" = 0;
@@ -104,9 +100,7 @@ in {
         mru-spaces = false;
       };
 
-      finder = {
-        _FXShowPosixPathInTitle = false;
-      };
+      finder._FXShowPosixPathInTitle = false;
 
       trackpad = {
         Clicking = true;
