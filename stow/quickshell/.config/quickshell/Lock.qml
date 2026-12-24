@@ -1,4 +1,5 @@
-// Session lock, on demand only: qs ipc call lock lock
+// Session lock: qs ipc call lock lock, or after 5 idle minutes. The screens
+// go dark a minute later. Idle inhibitors (video, fullscreen games) hold both.
 import QtQuick
 import QtQuick.Effects
 import Quickshell
@@ -15,6 +16,17 @@ Scope {
   IpcHandler {
     target: "lock"
     function lock(): void { root.lock() }
+  }
+
+  IdleMonitor {
+    timeout: 300
+    onIsIdleChanged: if (isIdle) root.lock()
+  }
+
+  IdleMonitor {
+    timeout: 360
+    onIsIdleChanged: Quickshell.execDetached(["hyprctl", "dispatch",
+      `hl.dsp.dpms({ action = "${isIdle ? "off" : "on"}" })`])
   }
 
   // security.pam.services.quickshell

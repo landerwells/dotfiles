@@ -21,6 +21,8 @@
     quickshell # bar, notifications, launcher, lock, wallpaper
     grim
     slurp
+    satty # annotate, from the bin/screenshot notification
+    tesseract # bin/screenshot text
     wl-clipboard
     playerctl # media keys
     libnotify # notify-send, used by bin/screenshot

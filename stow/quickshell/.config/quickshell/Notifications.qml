@@ -1,6 +1,6 @@
 // Omarchy's notification cards, top right; click runs the default action,
 // right click dismisses.
-// IPC: qs ipc call notifications dismiss | dismissAll | toggleDnd
+// IPC: qs ipc call notifications dismiss | dismissAll | activate | toggleDnd
 // Do not disturb drops everything but critical notifications.
 import QtQuick
 import Quickshell
@@ -30,6 +30,8 @@ Scope {
     target: "notifications"
     function dismiss(): void { root.shown[root.shown.length - 1]?.dismiss() }
     function dismissAll(): void { root.shown.slice().forEach(n => n.dismiss()) }
+    // The newest one's click, e.g. "edit" on a screenshot.
+    function activate(): void { root.shown[root.shown.length - 1]?.actions.find(a => a.identifier === "default")?.invoke() }
     function toggleDnd(): void { root.dnd = !root.dnd }
   }
 
