@@ -61,6 +61,10 @@
       xwayland.enable = true;
     };
 
+    # NVENC screen recording for bin/screenrecord; the module adds the
+    # setcap wrapper it needs to capture without a portal prompt.
+    gpu-screen-recorder.enable = true;
+
     # GTK and cursor theme, set once for every toolkit
     dconf.enable = true;
     dconf.profiles.user.databases = [
@@ -97,9 +101,10 @@
     __GLX_VENDOR_LIBRARY_NAME = "nvidia";
     __GL_GSYNC_ALLOWED = "1";
     __GL_VRR_ALLOWED = "1";
+    CUDA_CACHE_PATH = "$HOME/.cache/nv"; # not ~/.nv
   };
 
-  # swaybg (Hyprland autostart) and swaylock read the wallpaper from here.
+  # Quickshell's wallpaper and lock screen read it from here.
   environment.etc."wallpaper.png".source = ./wallpaper.png;
 
   hardware = {

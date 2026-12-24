@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  user,
   ...
 }: let
   # Local HTTP services published on the tailnet as
@@ -23,7 +24,8 @@ in {
     enable = true;
     authKeyFile = config.age.secrets.tailscale-key.path;
     useRoutingFeatures = "client";
-    extraSetFlags = ["--accept-dns=true"];
+    # Operator: the bar's Tailscale icon can take it up and down without sudo.
+    extraSetFlags = ["--accept-dns=true" "--operator=${user}"];
   };
 
   systemd.services =
