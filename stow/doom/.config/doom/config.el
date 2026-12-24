@@ -29,11 +29,37 @@
 (map! :n "C-d" (cmd! (evil-scroll-down nil) (recenter))
       :n "C-u" (cmd! (evil-scroll-up nil) (recenter)))
 
-;; Window navigation
-(map! :n "C-h" #'evil-window-left
-      :n "C-j" #'evil-window-down
-      :n "C-k" #'evil-window-up
-      :n "C-l" #'evil-window-right)
+;; Window navigation, vim-tmux-navigator style: C-h/j/k/l moves between Emacs
+;; windows, and at the frame's edge hands off to Rex (see
+;; ~/.config/rex/navigator.lua), which forwards these keys to Emacs panes.
+(defvar my/rex-program
+  (or (executable-find "rex")
+      "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex")
+  "The rex CLI. It is only a shell alias, so fall back to the app bundle.")
+
+(defun my/navigate (dir)
+  "Select the window in DIR, or move Rex focus that way at the frame's edge."
+  (let ((win (window-in-direction dir)))
+    (cond
+     (win (select-window win))
+     ((and (not (display-graphic-p))
+           (getenv "REX_BLOCK" (selected-frame))
+           (file-executable-p my/rex-program))
+      (let ((process-environment (or (frame-parameter nil 'environment)
+                                     process-environment)))
+        (call-process my/rex-program nil 0 nil "focus"
+                      (pcase dir ('left "left") ('right "right")
+                             ('above "up") ('below "down"))))))))
+
+(map! :nm "C-h" (cmd! (my/navigate 'left))
+      :nm "C-j" (cmd! (my/navigate 'below))
+      :nm "C-k" (cmd! (my/navigate 'above))
+      :nm "C-l" (cmd! (my/navigate 'right)))
+
+;; Oil-style navigation: `-' opens the parent directory in dired with point
+;; on the current file (in dired, evil-collection binds `-' to go up again).
+;; Press `i' in dired to edit the listing (wdired); :w or ZZ commits, ZQ aborts.
+(map! :n "-" #'dired-jump)
 
 ;;; Org Mode & Org-Roam
 

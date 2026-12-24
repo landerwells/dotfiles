@@ -1,10 +1,14 @@
 {
-  description = "NixOS (epictetus) and macOS systems";
+  description = "NixOS (epictetus, seneca) and macOS systems";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     agenix = {
       url = "github:ryantm/agenix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    disko = {
+      url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     rex = {
@@ -49,13 +53,19 @@
     revision = {system.configurationRevision = self.rev or self.dirtyRev or null;};
     forAllSystems = nixpkgs.lib.genAttrs ["x86_64-linux" "aarch64-darwin"];
   in {
-    # sudo nixos-rebuild switch --flake ~/dotfiles
+    # make switch (see Makefile)
     nixosConfigurations.epictetus = nixpkgs.lib.nixosSystem {
       inherit specialArgs;
       modules = [./hosts/epictetus revision];
     };
 
-    # sudo darwin-rebuild switch --flake ~/dotfiles#macbook
+    # From epictetus: make install IP=<ip> once, then make deploy
+    nixosConfigurations.seneca = nixpkgs.lib.nixosSystem {
+      inherit specialArgs;
+      modules = [./hosts/seneca revision];
+    };
+
+    # make switch
     darwinConfigurations.macbook = darwin.lib.darwinSystem {
       inherit specialArgs;
       modules = [./hosts/macbook revision];

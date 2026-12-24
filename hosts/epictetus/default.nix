@@ -119,9 +119,7 @@
     isNormalUser = true;
     extraGroups = ["networkmanager" "wheel" "vboxusers" "gamemode"];
     shell = pkgs.zsh;
-    openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIqnqCb9HNWRQ2zZYaGFXJJ85W4IKKA9U0rci1A3dMNa"
-    ];
+    openssh.authorizedKeys.keys = [(import ../../keys.nix).users.macbook];
   };
 
   # No sudo password for wheel (just me).

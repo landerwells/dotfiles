@@ -1,7 +1,10 @@
+# agenix recipients. Edit secrets on epictetus: its user key decrypts them all.
 let
-  landerwells = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG9c1KuN1F8d6rH0lwQMcYA2jtvb82edNCBllqnkNpmq";
-
-  host = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFRNwmjK3SR1lGzE0jucAUV2I4xncJ86gJYwfGU80GKv root@nixos"; # /etc/ssh/ssh_host_ed25519_key.pub
+  inherit (import ../keys.nix) users hosts;
 in {
-  "tailscale-key.age".publicKeys = [landerwells host];
+  "tailscale-key.age".publicKeys = [users.epictetus hosts.epictetus];
+  "seneca-tailscale-key.age".publicKeys = [users.epictetus hosts.seneca];
+  # seneca's own host key: not used by any system, only by `make install`,
+  # which puts it back on every reinstall.
+  "seneca-host-key.age".publicKeys = [users.epictetus users.macbook];
 }
