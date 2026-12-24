@@ -2,7 +2,7 @@
 -- animations but the Quake console's slide. Gaps, borders and the console
 -- follow Omarchy (default/hypr/looknfeel.lua, qconsole.lua).
 -- Keeps what the Sway setup got right: scale 1.5, one palette, Alt for
--- windows, Super for workspaces, grim screenshots. Bar, notifications,
+-- windows, Super for workspaces. Bar, notifications, idle,
 -- launcher and lock are Quickshell (~/.config/quickshell).
 -- API reference: /run/current-system/sw/share/hypr/stubs/hl.meta.lua
 
@@ -62,7 +62,18 @@ hl.config({
     disable_scale_notification = true,
     -- A restarted Quickshell can take back the lock if the old one died.
     allow_session_lock_restore = true,
+    -- Input wakes screens Quickshell blanked when idle (Lock.qml).
+    key_press_enables_dpms = true,
+    mouse_move_enables_dpms = true,
+    -- A window asking for focus under a fullscreen one takes it.
+    on_focus_under_fullscreen = 1,
+    anr_missed_pings = 3, -- fewer false "not responding" dialogs
   },
+
+  cursor = { hide_on_key_press = true },
+
+  -- Switching workspace puts the Quake console away.
+  binds = { hide_special_on_workspace_change = true },
 
   -- Render XWayland apps at native 4K instead of upscaling a 2560x1440
   -- buffer; apps scale themselves (Steam via STEAM_FORCE_DESKTOPUI_SCALING).
@@ -99,7 +110,7 @@ hl.window_rule({
 -- TUI.float is for terminal tools: ghostty --class=TUI.float -e wiremix
 hl.window_rule({
   name = "float-utilities",
-  match = { class = "^(TUI\\.float|org\\.pulseaudio\\.pavucontrol|nm-connection-editor|xdg-desktop-portal-gtk)$" },
+  match = { class = "^(TUI\\.float|org\\.pulseaudio\\.pavucontrol|nm-connection-editor|xdg-desktop-portal-gtk|com\\.gabm\\.satty)$" },
   float = true,
   center = true,
   size = "875 600",
@@ -109,6 +120,32 @@ hl.window_rule({
   name = "suppress-maximize",
   match = { class = ".*" },
   suppress_event = "maximize",
+})
+
+-- Browser picture-in-picture: a small pinned video in the top right corner.
+hl.window_rule({
+  name = "pip",
+  match = { title = "^(Picture.?in.?[Pp]icture)$" },
+  float = true,
+  pin = true,
+  size = "600 338",
+  keep_aspect_ratio = true,
+  border_size = 0,
+  move = "(monitor_w-window_w-40) (monitor_h*0.04)",
+})
+
+-- XWayland drag-and-drop draws an untitled float that must not take focus (Steam).
+hl.window_rule({
+  name = "xwayland-drag",
+  match = { class = "^$", title = "^$", xwayland = true, float = true, fullscreen = false, pin = false },
+  no_focus = true,
+})
+
+-- Fullscreen games and video hold off the idle lock (Lock.qml).
+hl.window_rule({
+  name = "idle-inhibit-fullscreen",
+  match = { class = ".*" },
+  idle_inhibit = "fullscreen",
 })
 
 ---- Quake console ----
@@ -153,8 +190,7 @@ hl.bind(mod .. " + T", hl.dsp.exec_cmd(term))
 hl.bind(mod .. " + B", hl.dsp.exec_cmd("firefox"))
 hl.bind(mod .. " + Z", hl.dsp.exec_cmd("zathura"))
 hl.bind(mod .. " + E", hl.dsp.exec_cmd(term .. " -e yazi"))
-hl.bind(mod .. " + R", hl.dsp.exec_cmd(menu))
-hl.bind(mod .. " + S", hl.dsp.exec_cmd(menu))
+hl.bind(ws .. " + SPACE", hl.dsp.exec_cmd(menu)) -- Spotlight's key, as on the Mac
 hl.bind(mod .. " + W", hl.dsp.window.close())
 hl.bind(mod .. " + SHIFT + Escape", hl.dsp.exec_cmd(lock))
 hl.bind(mod .. " + SHIFT + E", hl.dsp.exit())
@@ -163,6 +199,7 @@ hl.bind(mod .. " + SHIFT + E", hl.dsp.exit())
 hl.bind(ws .. " + comma", hl.dsp.exec_cmd("qs ipc call notifications dismiss"))
 hl.bind(ws .. " + SHIFT + comma", hl.dsp.exec_cmd("qs ipc call notifications dismissAll"))
 hl.bind(ws .. " + CTRL + comma", hl.dsp.exec_cmd("qs ipc call notifications toggleDnd"))
+hl.bind(ws .. " + ALT + comma", hl.dsp.exec_cmd("qs ipc call notifications activate"))
 
 -- windows
 for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
@@ -188,11 +225,13 @@ end
 hl.bind(mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 
--- screenshots (~/Pictures + clipboard, see ~/dotfiles/bin/screenshot)
-hl.bind("PRINT", hl.dsp.exec_cmd(shot .. " screen"))
-hl.bind(ws .. " + SHIFT + S", hl.dsp.exec_cmd(shot .. " region"))
-hl.bind(mod .. " + PRINT", hl.dsp.exec_cmd(shot .. " window"))
-hl.bind(mod .. " + SHIFT + P", hl.dsp.exec_cmd("hyprpicker -a"))
+-- captures (Omarchy's keys; see ~/dotfiles/bin/screenshot and screenrecord)
+hl.bind("PRINT", hl.dsp.exec_cmd(shot))
+hl.bind(ws .. " + SHIFT + S", hl.dsp.exec_cmd(shot))
+hl.bind("SHIFT + PRINT", hl.dsp.exec_cmd(shot .. " screen"))
+hl.bind(ws .. " + CTRL + PRINT", hl.dsp.exec_cmd(shot .. " text"))
+hl.bind(mod .. " + PRINT", hl.dsp.exec_cmd("~/dotfiles/bin/screenrecord"))
+hl.bind(mod .. " + SHIFT + P", hl.dsp.exec_cmd("pkill -x hyprpicker || hyprpicker -a"))
 
 -- media
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })

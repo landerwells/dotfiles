@@ -21,11 +21,7 @@
     gnumake
     hugo
     killall
-    ledger
     libtool
-    markdown-oxide
-    mosh
-    neomutt
     neovim
     nixd
     openssh

@@ -1,19 +1,76 @@
 #!/usr/bin/env bash
-# screenshot [screen|region|window]
-# Save to ~/Pictures, copy to the clipboard, and show a notification.
+# screenshot [smart|screen|text], after Omarchy's omarchy-capture-screenshot.
+#   smart   Freeze the screen, then click a window or monitor, or drag a region.
+#   screen  The focused monitor, at once.
+#   text    Drag a region and copy its text (OCR).
+# Pictures are saved and copied; click the notification (or Super+Alt+comma)
+# to annotate one in satty. Run again while selecting to cancel.
 set -euo pipefail
 
-file="$HOME/Pictures/$(date +%F_%H-%M-%S).png"
+pkill -x slurp && exit 0
 
-case "${1:-screen}" in
-  screen) grim "$file" ;;
-  region) grim -g "$(slurp)" "$file" ;; # Esc in slurp exits non-zero: nothing saved
-  window)
-    rect=$(hyprctl -j activewindow | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')
-    grim -g "$rect" "$file"
+# Hold the screen still while selecting; hyprpicker draws the frozen frame
+# until grim has captured, and goes when the script does.
+freeze() {
+  hyprpicker -r -z >/dev/null 2>&1 &
+  freezer=$!
+  trap 'kill "$freezer" 2>/dev/null' EXIT
+  sleep 0.1
+}
+
+# Monitors and the windows on their shown workspaces, as "x,y wxh" boxes.
+boxes() {
+  local monitors
+  monitors=$(hyprctl -j monitors)
+  jq -r '.[] | "\(.x),\(.y) \(.width / .scale | floor)x\(.height / .scale | floor)"' <<<"$monitors"
+  # By name: special workspaces have no id, and an unshown one's name is "".
+  hyprctl -j clients | jq -r --argjson shown "$(jq '[.[] | .activeWorkspace.name, .specialWorkspace.name]' <<<"$monitors")" \
+    '.[] | select(.mapped and (.hidden | not) and (.workspace.name | IN($shown[])))
+         | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"'
+}
+
+case "${1:-smart}" in
+  smart)
+    all=$(boxes)
+    freeze
+    sel=$(slurp <<<"$all") || exit 0 # Esc
+    # A click that wobbled into a tiny drag means the smallest box under it,
+    # as a clean click picks in slurp.
+    read -r x y w h <<<"${sel//[,x]/ }"
+    if ((w * h < 20)); then
+      sel=$(awk -v x="$x" -v y="$y" '{
+        split($1, p, ","); split($2, s, "x"); a = s[1] * s[2]
+        if (x >= p[1] && x < p[1] + s[1] && y >= p[2] && y < p[2] + s[2] && (!best || a < min)) { best = $0; min = a }
+      } END { print best }' <<<"$all")
+    fi
+    grab=(-g "$sel")
     ;;
-  *) echo "usage: screenshot [screen|region|window]" >&2; exit 2 ;;
+  screen) grab=(-o "$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')") ;;
+  text)
+    freeze
+    sel=$(slurp) || exit 0
+    text=$(grim -g "$sel" - | tesseract stdin stdout --psm 6 --dpi 300 2>/dev/null)
+    [[ -n ${text//[[:space:]]/} ]] || { notify-send "Screenshot" "No text found"; exit 1; }
+    printf '%s' "$text" | wl-copy
+    notify-send "Copied text" "$text"
+    exit 0
+    ;;
+  *) echo "usage: screenshot [smart|screen|text]" >&2; exit 2 ;;
 esac
 
-wl-copy --type image/png < "$file"
-notify-send -i "$file" "Screenshot" "$(basename "$file")"
+# shellcheck source=/dev/null
+. "${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs" 2>/dev/null || true
+dir=${XDG_PICTURES_DIR:-$HOME/Pictures}
+mkdir -p "$dir"
+file="$dir/screenshot-$(date +%F_%H-%M-%S).png"
+
+grim "${grab[@]}" "$file"
+wl-copy --type image/png <"$file"
+
+# Wait in the background for a click on the notification, then annotate:
+# Enter in satty copies and saves over the file.
+(
+  action=$(notify-send -t 10000 -i "$file" -A default=Edit "Screenshot copied" "${file##*/} · click to annotate")
+  [[ $action == default ]] && exec satty --filename "$file" --output-filename "$file" \
+    --actions-on-enter save-to-clipboard --save-after-copy --early-exit --copy-command wl-copy
+) >/dev/null 2>&1 &

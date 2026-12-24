@@ -61,6 +61,10 @@
       xwayland.enable = true;
     };
 
+    # NVENC screen recording for bin/screenrecord; the module adds the
+    # setcap wrapper it needs to capture without a portal prompt.
+    gpu-screen-recorder.enable = true;
+
     # GTK and cursor theme, set once for every toolkit
     dconf.enable = true;
     dconf.profiles.user.databases = [

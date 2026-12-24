@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# screenrecord: start recording a dragged region or a clicked monitor, with
+# desktop audio, to the Videos folder; run again to stop. NVENC through
+# gpu-screen-recorder (programs.gpu-screen-recorder in modules/nixos).
+set -euo pipefail
+
+pkill -INT -x gpu-screen-recorder && exit 0
+pkill -x slurp && exit 0
+
+region=$(slurp -o -f '%wx%h+%x+%y') || exit 0 # Esc
+
+# shellcheck source=/dev/null
+. "${XDG_CONFIG_HOME:-$HOME/.config}/user-dirs.dirs" 2>/dev/null || true
+dir=${XDG_VIDEOS_DIR:-$HOME/Videos}
+mkdir -p "$dir"
+file="$dir/screenrecording-$(date +%F_%H-%M-%S).mp4"
+
+notify-send -t 2000 "Recording" "Alt+Print to stop"
+gpu-screen-recorder -w region -region "$region" -f 60 -a default_output -o "$file" >/dev/null 2>&1 ||
+  { notify-send -u critical "Screen recording failed" "Run bin/screenrecord in a terminal to see why"; exit 1; }
+notify-send "Screen recording saved" "${file##*/}"
