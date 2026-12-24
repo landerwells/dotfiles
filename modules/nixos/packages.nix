@@ -12,19 +12,17 @@
     font-manager
     pavucontrol
     wiremix
+    bluetui # bar bluetooth icon
     mangohud
 
     # Desktop pieces around Hyprland
     adwaita-icon-theme
     hyprpicker
-    swayidle
-    wlopm # screen off/on for swayidle
-    swaybg
-    waybar
-    mako
-    rofi
+    quickshell # bar, notifications, launcher, lock, wallpaper
     grim
     slurp
+    satty # annotate, from the bin/screenshot notification
+    tesseract # bin/screenshot text
     wl-clipboard
     playerctl # media keys
     libnotify # notify-send, used by bin/screenshot

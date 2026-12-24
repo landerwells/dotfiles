@@ -21,6 +21,12 @@ in {
     after = ["flake-update.service"];
   };
 
+  # nixos-upgrade runs as root on a repo I own, which git refuses unless safe.
+  programs.git = {
+    enable = true;
+    config.safe.directory = flake;
+  };
+
   systemd.services.flake-update = {
     description = "Update and commit ${flake}/flake.lock";
     after = ["network-online.target"];

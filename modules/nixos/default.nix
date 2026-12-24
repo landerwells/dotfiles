@@ -7,7 +7,7 @@
     inputs.agenix.nixosModules.default
     inputs.rex.nixosModules.default
     ./calibre-web.nix # Book library (tailnet)
-    ./greetd.nix # tuigreet login, console lock
+    ./login.nix # Autologin into Hyprland
     ./maintenance.nix # Nightly upgrade, weekly GC
     ./packages.nix
     ./seneca-backup.nix # Hourly pull of the git repos on seneca
@@ -21,7 +21,6 @@
     libinput.enable = true;
     gvfs.enable = true; # Mount, trash, and other functionalities
     tumbler.enable = true; # Thumbnail support for images
-    blueman.enable = true;
     flatpak.enable = true;
 
     pipewire = {
