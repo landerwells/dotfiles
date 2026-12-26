@@ -10,6 +10,7 @@
     ./login.nix # Autologin into Hyprland
     ./maintenance.nix # Nightly upgrade, weekly GC
     ./packages.nix
+    ./seneca-backup.nix # Hourly pull of the git repos on seneca
     ./syncthing.nix # File sync
     ./tailscale.nix # VPN, tailnet-only services
   ];

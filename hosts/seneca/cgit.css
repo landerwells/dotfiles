@@ -1,0 +1,36 @@
+/* cgit on landerwells.com. Loaded after cgit.css and /main.css: drop
+   cgit's own font, size and colours so its pages read like the rest of
+   the site. A first pass; check it in both colour schemes. */
+
+div#cgit {
+    padding: 0;
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    background: inherit;
+}
+
+/* Long lines in code and diffs scroll instead of widening the page. */
+div#cgit div.content {
+    overflow-x: auto;
+}
+
+div#cgit a {
+    color: revert;
+}
+
+div#cgit table.list tr:hover,
+div#cgit table.tabs td a.active {
+    color: inherit;
+    background: rgba(127, 127, 127, 0.15);
+}
+
+/* Keep in step with the dark-mode links in main.css. */
+@media (prefers-color-scheme: dark) {
+    div#cgit a {
+        color: #89a6ff;
+    }
+    div#cgit a:visited {
+        color: #f690ff;
+    }
+}

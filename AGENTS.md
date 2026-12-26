@@ -18,9 +18,15 @@ epictetus: NixOS PC
 
 Macbook: Nix Darwin
 
-seneca: OpenBSD VPS
+seneca: NixOS VPS on Vultr: primary home of the git repos, and landerwells.com
 
 epictetus and the Macbook are running rex servers
+
+# Commands
+
+`make` lists them: switch, build, rollback, update, check, fmt, and for
+seneca deploy, install and secret. Use the Makefile rather than raw
+rebuild commands.
 
 # References
 
