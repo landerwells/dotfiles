@@ -39,7 +39,7 @@ deploy: linux-only ## Build seneca and switch it to this checkout
 install: linux-only ## First install of seneca onto a fresh Debian box: make install IP=<ip>
 	@[ -n "$(IP)" ] || { echo "usage: make install IP=<public ip>"; exit 1; }
 	dir=$$(mktemp -d) && trap 'rm -rf "$$dir"' EXIT && \
-	install -d -m 700 "$$dir/etc/ssh" && \
+	install -d -m 755 "$$dir/etc" "$$dir/etc/ssh" && \
 	(cd secrets && nix run --inputs-from .. agenix -- -d seneca-host-key.age) > "$$dir/etc/ssh/ssh_host_ed25519_key" && \
 	chmod 600 "$$dir/etc/ssh/ssh_host_ed25519_key" && \
 	nix run github:nix-community/nixos-anywhere -- --flake .#seneca --extra-files "$$dir" root@$(IP)

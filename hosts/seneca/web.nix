@@ -1,6 +1,7 @@
 # landerwells.com: the static site, rsynced from ~/notes/html into
 # /var/www/landerwells.com over the tailnet, and cgit for the public repos
 # at /repos/, wearing the site's header and stylesheet.
+# lenkasliftingclub.com: static, rsynced by sync.sh in its own repo.
 {
   lib,
   pkgs,
@@ -8,6 +9,7 @@
   ...
 }: let
   domain = "landerwells.com";
+  club = "lenkasliftingclub.com";
   public = lib.filterAttrs (_: repo: repo.public or false) (import ./repos.nix);
 in {
   networking.firewall.allowedTCPPorts = [80 443];
@@ -34,9 +36,22 @@ in {
       forceSSL = true;
       globalRedirect = domain;
     };
+
+    virtualHosts.${club} = {
+      enableACME = true;
+      forceSSL = true;
+      root = "/var/www/${club}";
+      locations."/".tryFiles = "$uri $uri.html $uri/ =404";
+    };
+
+    virtualHosts."www.${club}" = {
+      enableACME = true;
+      forceSSL = true;
+      globalRedirect = club;
+    };
   };
 
-  systemd.tmpfiles.rules = ["d /var/www/${domain} 0755 ${user} users -"];
+  systemd.tmpfiles.rules = map (site: "d /var/www/${site} 0755 ${user} users -") [domain club];
   environment.systemPackages = [pkgs.rsync]; # receiving end of the site upload
 
   services.cgit.${domain} = {

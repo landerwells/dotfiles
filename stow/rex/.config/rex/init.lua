@@ -8,6 +8,7 @@ rex.bind("ctrl+space>f", "project_switch")
 -- than with `rex hosts add`, so every machine following this file sees them.
 -- The full tailnet name, because tailscale serve's certificate is issued for it.
 rex.host{ label = "epictetus", endpoints = { "https://epictetus.tailcf03d5.ts.net:7297" } }
+rex.host{ label = "seneca", endpoints = { "https://seneca.tailcf03d5.ts.net:7297" } }
 
 -- ctrl+h/j/k/l moves between Rex panes and Emacs/vim windows seamlessly
 require("navigator").setup()
