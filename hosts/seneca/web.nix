@@ -22,32 +22,34 @@ in {
     recommendedOptimisation = true;
     recommendedGzipSettings = true;
 
-    virtualHosts.${domain} = {
-      enableACME = true;
-      forceSSL = true;
-      root = "/var/www/${domain}";
-      # Clean URLs (/about -> about.html), as in bin/site-preview.
-      locations."/".tryFiles = "$uri $uri.html $uri/ =404";
-      locations."= /repos/site.css".alias = "${./cgit.css}";
-    };
+    virtualHosts = {
+      ${domain} = {
+        enableACME = true;
+        forceSSL = true;
+        root = "/var/www/${domain}";
+        # Clean URLs (/about -> about.html), as in bin/site-preview.
+        locations."/".tryFiles = "$uri $uri.html $uri/ =404";
+        locations."= /repos/site.css".alias = "${./cgit.css}";
+      };
 
-    virtualHosts."www.${domain}" = {
-      enableACME = true;
-      forceSSL = true;
-      globalRedirect = domain;
-    };
+      "www.${domain}" = {
+        enableACME = true;
+        forceSSL = true;
+        globalRedirect = domain;
+      };
 
-    virtualHosts.${club} = {
-      enableACME = true;
-      forceSSL = true;
-      root = "/var/www/${club}";
-      locations."/".tryFiles = "$uri $uri.html $uri/ =404";
-    };
+      ${club} = {
+        enableACME = true;
+        forceSSL = true;
+        root = "/var/www/${club}";
+        locations."/".tryFiles = "$uri $uri.html $uri/ =404";
+      };
 
-    virtualHosts."www.${club}" = {
-      enableACME = true;
-      forceSSL = true;
-      globalRedirect = club;
+      "www.${club}" = {
+        enableACME = true;
+        forceSSL = true;
+        globalRedirect = club;
+      };
     };
   };
 
