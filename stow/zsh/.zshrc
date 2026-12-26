@@ -1,6 +1,10 @@
 # Doom Emacs CLI
 export PATH="$HOME/dotfiles/bin:$HOME/.config/emacs/bin:$PATH"
 
+# Over SSH, TERM may name an entry only the other end has (Ghostty's, or the
+# one below).
+infocmp &>/dev/null || export TERM=xterm-256color
+
 # Rex (libghostty) reports xterm-256color, which lacks undercurl (Smulx), so
 # Emacs can't draw wavy underlines. Use a local terminfo entry that adds it.
 # Source: terminfo/xterm-256color-ul.src (compile: tic -x -o ~/.terminfo <file>)
@@ -12,6 +16,7 @@ fi
 fpath=(~/.local/share/zsh/site-functions $fpath)
 
 # Load and initialize the completion system
+mkdir -p ~/.cache/zsh
 autoload -Uz compinit && compinit -d ~/.cache/zsh/zcompdump
 
 HISTSIZE=100000
@@ -105,7 +110,7 @@ alias ll='ls -la --color=always --group-directories-first'
 alias ltr='ls -altr --color=always --group-directories-first'
 
 alias vim=nvim
-alias vi='emacs -nw'
+(( $+commands[emacs] )) && alias vi='emacs -nw' || alias vi=nvim
 alias mkdir='mkdir -pv'
 alias xc='open -a Xcode'
 alias rm='rm -i'
@@ -116,7 +121,7 @@ if [[ "$OSTYPE" == darwin* ]]; then
   alias rex='/Applications/Rex.app/Contents/Helpers/Rex\ Server.rex/Contents/MacOS/rex'
 fi
 
-# Plugins come from nixpkgs (modules/shared/packages.nix) and update with
+# Plugins come from nixpkgs (modules/shared/default.nix) and update with
 # the flake. Syntax highlighting must stay last.
 for plugin in \
   zsh/zsh-autopair/autopair.zsh \
@@ -125,8 +130,6 @@ for plugin in \
   [[ -r /run/current-system/sw/share/$plugin ]] && source /run/current-system/sw/share/$plugin
 done
 unset plugin
-
-eval "$(gh completion -s zsh)"
 
 export MANPAGER="vim -M +MANPAGER -c 'map q :q<CR>' -"
 

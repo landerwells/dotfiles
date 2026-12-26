@@ -33,8 +33,6 @@
     fontconfig
     gcc
     gnuplot
-    jq
-    ncdu
     pciutils
     perf
     unixtools.ifconfig

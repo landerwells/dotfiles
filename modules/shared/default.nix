@@ -1,49 +1,55 @@
+# Core: what every host gets, seneca included. The dotfiles linked everywhere
+# (STOW in the Makefile) rely on these packages and nothing else.
+# The Mac and epictetus add workstation.nix on top.
 {
-  inputs,
   lib,
   pkgs,
   ...
 }: {
-  imports = [./packages.nix];
-
-  nixpkgs.config.allowUnfree = true;
-  nix.settings.experimental-features = ["nix-command" "flakes"];
-  # Profiles and channels under ~/.local/state, not ~/.nix-profile, ~/.nix-defexpr.
-  nix.settings.use-xdg-base-directories = true;
-
-  # zsh-syntax-highlighting installs to share/zsh-syntax-highlighting rather than
-  # share/zsh, so link it into /run/current-system/sw explicitly.
-  environment.pathsToLink = ["/share/zsh-syntax-highlighting"];
+  nix.settings = {
+    experimental-features = ["nix-command" "flakes"];
+    # Profiles and channels under ~/.local/state, not ~/.nix-profile, ~/.nix-defexpr.
+    use-xdg-base-directories = true;
+  };
 
   programs = {
+    zsh.enable = true;
+
     # Every host in keys.nix is a known host, so the first `ssh seneca` from
     # any machine needs no trust-on-first-use prompt.
     ssh.knownHosts = lib.mapAttrs (_: publicKey: {inherit publicKey;}) (import ../../keys.nix).hosts;
-
-    # SSH client config on every machine, replacing ~/.ssh/config. Tailnet
-    # hosts need no entry: MagicDNS resolves them and my username is the same
-    # on all. Each machine logs in with its own ~/.ssh/id_ed25519.
-    ssh.extraConfig = ''
-      AddKeysToAgent yes
-
-      # The OpenBSD VPS, until it is retired (VPS-PLAN.md §14).
-      Host seneca-old
-        HostName 185.52.176.170
-        User lw
-    '';
-
-    # Installs direnv with nix-direnv and hooks it into zsh via /etc/zshrc.
-    direnv.enable = true;
   };
 
-  fonts.packages = with pkgs.nerd-fonts; [
-    fantasque-sans-mono
-    gohufont
-    fira-code
-    jetbrains-mono
-    roboto-mono
-    anonymice
-    bigblue-terminal
-    inputs.apple-fonts.packages.${pkgs.stdenv.hostPlatform.system}.sf-mono-nerd
-  ];
+  environment = {
+    # zsh-syntax-highlighting installs to share/zsh-syntax-highlighting rather than
+    # share/zsh, so link it into /run/current-system/sw explicitly.
+    pathsToLink = ["/share/zsh-syntax-highlighting"];
+
+    systemPackages = with pkgs; [
+      bc # tmux.conf
+      btop
+      coreutils
+      dig
+      fd
+      fzf
+      git
+      gnumake
+      jq
+      killall
+      ncdu
+      neovim
+      openssh
+      ripgrep
+      rsync # make deploy
+      stow
+      tmux
+      unzip
+      zip
+
+      # zsh plugins, sourced from /run/current-system/sw/share in .zshrc
+      zsh-autopair
+      zsh-autosuggestions
+      zsh-syntax-highlighting
+    ];
+  };
 }

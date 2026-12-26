@@ -28,6 +28,19 @@ epictetus and the Macbook are running rex servers
 seneca deploy, install and secret. Use the Makefile rather than raw
 rebuild commands.
 
+# Packages and dotfiles
+
+Two tiers, so every machine feels the same without seneca carrying a desktop:
+
+- Core, every host: packages in `modules/shared/default.nix`, dotfiles in
+  `STOW` in the Makefile. Core dotfiles may only rely on core packages.
+- Workstation, the Macbook and epictetus: `modules/shared/workstation.nix`.
+  GUI apps go in `modules/nixos/packages.nix` or the Macbook's Homebrew casks,
+  and their dotfiles in the per-host `STOW +=` lines.
+
+`make link` links the dotfiles; `make switch` and `make deploy` run it.
+seneca's ~/dotfiles is a copy that every deploy overwrites: never edit it there.
+
 # References
 
 Looking at others work is important. Dustin Lyons repository is the one this was

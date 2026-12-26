@@ -8,6 +8,7 @@
 {
   inputs,
   modulesPath,
+  pkgs,
   user,
   ...
 }: {
@@ -16,6 +17,7 @@
     (modulesPath + "/profiles/qemu-guest.nix")
     inputs.disko.nixosModules.disko
     inputs.rex.nixosModules.default
+    ../../modules/shared
     ./disko.nix
     ./git.nix
     ./web.nix
@@ -73,6 +75,7 @@
     users.${user} = {
       isNormalUser = true;
       extraGroups = ["wheel"];
+      shell = pkgs.zsh;
       # Each of my machines logs in with its own key.
       openssh.authorizedKeys.keys = builtins.attrValues (import ../../keys.nix).users;
     };
@@ -86,7 +89,6 @@
 
   nix = {
     settings = {
-      experimental-features = ["nix-command" "flakes"];
       trusted-users = ["@wheel"]; # accept closures pushed by nixos-rebuild
     };
     gc = {

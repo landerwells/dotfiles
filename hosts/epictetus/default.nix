@@ -7,7 +7,7 @@
 }: {
   imports = [
     ./hardware.nix
-    ../../modules/shared
+    ../../modules/shared/workstation.nix
     ../../modules/nixos
   ];
 
@@ -46,7 +46,6 @@
 
   programs = {
     gnupg.agent.enable = true;
-    zsh.enable = true;
 
     # Hyprland scales the 4K monitor by 1.5; render Firefox a bit smaller than that.
     # "default" (not locked) so it can still be tweaked in about:config.

@@ -4,7 +4,7 @@
   ...
 }: {
   imports = [
-    ../../modules/shared
+    ../../modules/shared/workstation.nix
     inputs.nix-homebrew.darwinModules.nix-homebrew
   ];
 
