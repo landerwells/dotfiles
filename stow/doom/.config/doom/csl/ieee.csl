@@ -203,31 +203,16 @@
   <macro name="access">
     <choose>
       <if type="webpage post post-weblog" match="any">
-        <!-- https://url.com/ (accessed Mon. DD, YYYY). -->
-        <choose>
-          <if variable="URL">
-            <group prefix=" " delimiter=" ">
-              <text variable="URL"/>
-              <group delimiter=" " prefix="(" suffix=").">
-                <text term="accessed"/>
-                <date variable="accessed" form="text"/>
-              </group>
-            </group>
-          </if>
-        </choose>
+        <!-- https://url.com/  (accessed date dropped) -->
+        <text variable="URL" prefix=" "/>
       </if>
       <else-if match="any" variable="DOI">
         <!-- doi: 10.1000/xyz123. -->
         <text variable="DOI" prefix=" doi: " suffix="."/>
       </else-if>
       <else-if variable="URL">
-        <!-- Accessed: Mon. DD, YYYY. [Medium]. Available: https://URL.com/ -->
+        <!-- [Medium]. Available: https://URL.com/  (accessed date dropped) -->
         <group delimiter=". " prefix=" " suffix=". ">
-          <!-- Accessed: Mon. DD, YYYY. -->
-          <group delimiter=": ">
-            <text term="accessed" text-case="capitalize-first"/>
-            <date variable="accessed" form="text"/>
-          </group>
           <!-- [Online Video]. -->
           <group prefix="[" suffix="]" delimiter=" ">
             <choose>
@@ -372,6 +357,8 @@
           <group delimiter=", " suffix=".">
             <text macro="title"/>
             <text variable="container-title" font-style="italic"/>
+            <!-- Site name: citeproc maps biblatex organization to publisher. -->
+            <text variable="publisher" font-style="italic"/>
             <text macro="issued"/>
           </group>
           <text macro="access"/>

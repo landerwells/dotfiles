@@ -99,6 +99,15 @@
     optimise.automatic = true;
   };
 
+  # Nightly, after epictetus has pushed the new flake.lock (maintenance.nix).
+  system.autoUpgrade = {
+    enable = true;
+    flake = "github:landerwells/dotfiles";
+    dates = "05:30 America/Chicago";
+    upgrade = false; # use flake.lock as pushed
+    allowReboot = true; # for new kernels
+  };
+
   zramSwap.enable = true;
 
   system.stateVersion = "27.05";

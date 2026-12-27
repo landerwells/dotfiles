@@ -57,7 +57,7 @@ in {
   environment.systemPackages = [pkgs.rsync]; # receiving end of the site upload
 
   services.cgit.${domain} = {
-    enable = true;
+    enable = false; # off for now; repos.nix still sets what it would list
     nginx.location = "/repos/";
     group = "git"; # read-only access to /var/lib/git (git.nix)
     # HTTPS clones see only the repos below: the module links just those

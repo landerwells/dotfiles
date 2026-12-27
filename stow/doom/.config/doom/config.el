@@ -14,7 +14,8 @@
 ;;; General Settings
 (setq doom-theme 'doom-gruvbox
       display-line-numbers-type 'relative
-      scroll-margin 0)
+      scroll-margin 0
+      confirm-kill-emacs nil)
 
 ;; Indentation
 (setq-default tab-width 4
@@ -23,6 +24,7 @@
 
 (after! evil
   (map! :n "C-z" #'suspend-frame))
+
 ;;; Keybindings
 
 ;; Scrolling with recentering
@@ -68,13 +70,12 @@
       org-roam-directory (file-truename "~/notes")
       org-cite-global-bibliography '("~/notes/reference/reference.bib")
       org-startup-with-inline-images t
-      org-agenda-files (directory-files (expand-file-name "agenda" org-roam-directory) t "\\.org$")
+      org-agenda-files '("~/notes/agenda/")
       org-roam-dailies-directory "daily/")
 
 (defun lw/agenda-files-with-dailies (&rest _)
   "Set `org-agenda-files' to the agenda dir plus daily notes with open TODOs."
-  (let* ((agenda (directory-files (expand-file-name "agenda" org-roam-directory) t "\\.org$"))
-         (daily-dir (expand-file-name org-roam-dailies-directory org-roam-directory))
+  (let* ((daily-dir (expand-file-name org-roam-dailies-directory org-roam-directory))
          (dailies (and (file-directory-p daily-dir)
                        (split-string
                         (with-output-to-string
@@ -82,7 +83,7 @@
                             (call-process "grep" nil t nil "-rlE" "--include=*.org"
                                           "^\\*+ (TODO|NEXT|WAIT|STARTED) " daily-dir)))
                         "\n" t))))
-    (setq org-agenda-files (append agenda dailies))))
+    (setq org-agenda-files (cons "~/notes/agenda/" dailies))))
 
 (advice-add 'org-agenda :before #'lw/agenda-files-with-dailies)
 (advice-add 'org-todo-list :before #'lw/agenda-files-with-dailies)
@@ -106,11 +107,9 @@
 (add-hook 'org-mode-hook
           (lambda () (add-hook 'before-save-hook #'lw/daily-schedule-todos nil t)))
 
-;; Set your bibliography file(s)
-(setq citar-bibliography '("~/notes/reference/reference.bib"))
-
-;; Set your PDF library and notes paths
-(setq citar-library-paths '("~/Books")
+;; Bibliography, PDF library and notes paths
+(setq citar-bibliography '("~/notes/reference/reference.bib")
+      citar-library-paths '("~/Books")
       citar-notes-paths '("~/notes"))
 
 ;; Org-cite: use CSL (citeproc) with IEEE style for all export backends,
@@ -118,6 +117,37 @@
 (after! oc
   (setq org-cite-csl-styles-dir (expand-file-name "csl" doom-user-dir)
         org-cite-export-processors '((t csl "ieee.csl"))))
+
+;; A note that cites something gets its bibliography printed automatically
+;; on HTML export; without it the [1], [2] markers point at nothing.  If the
+;; note has a top-level "References" heading the list goes at the end of
+;; that section, otherwise a new "* References" heading is appended.  A note
+;; with its own #+print_bibliography: is left alone.  This runs on the
+;; export copy of the buffer, so the .org file is never changed.
+(defun lw/org-auto-bibliography (backend)
+  (when (org-export-derived-backend-p backend 'html)
+    (let* ((tree (org-element-parse-buffer))
+           (refs (org-element-map tree 'headline
+                   (lambda (h)
+                     (and (= (org-element-property :level h) 1)
+                          (string-equal-ignore-case
+                           (org-element-property :raw-value h) "References")
+                          h))
+                   nil t)))
+      (when (and (org-element-map tree 'citation #'identity nil t)
+                 (not (org-element-map tree 'keyword
+                        (lambda (k)
+                          (string= (org-element-property :key k)
+                                   "PRINT_BIBLIOGRAPHY"))
+                        nil t)))
+        (if refs
+            (progn (goto-char (org-element-property :begin refs))
+                   (outline-next-heading)
+                   (insert "\n#+print_bibliography:\n"))
+          (goto-char (point-max))
+          (insert "\n* References\n#+print_bibliography:\n"))))))
+
+(add-hook 'org-export-before-parsing-functions #'lw/org-auto-bibliography)
 
 (defun lw/org-no-fill-in-src-block ()
   "Prevent auto-fill inside Org src blocks."
@@ -169,8 +199,8 @@
                               "#+title: %<%Y-%m-%d>\n"))))
   ;; Capture templates
   (setq org-roam-capture-templates
-        '(("m" "cards" plain "%?"
-           :if-new (file+head "cards/${title}.org"
+        '(("m" "main" plain "%?"
+           :if-new (file+head "main/${title}.org"
                               "#+title: ${title}\n#+date: %<%B %d, %Y %I:%M %p>\n#+filetags: :draft:\n")
            :immediate-finish t
            :unnarrowed t)
@@ -190,30 +220,8 @@
 
 ;;; Package Configuration
 
-(after! doom-modeline
-  (defvar-local lw/buffer-word-count nil
-    "Cached word count for modeline display.")
-
-  (defun lw/update-word-count (&rest _)
-    "Update cached word count for the current buffer."
-    (setq lw/buffer-word-count (count-words (point-min) (point-max))))
-
-  (run-with-idle-timer 2 t #'lw/update-word-count)
-  (add-hook 'after-save-hook #'lw/update-word-count)
-  (add-hook 'find-file-hook #'lw/update-word-count)
-
-  (doom-modeline-def-segment buffer-word-count
-    "Display the word count of the current buffer."
-    (when (and (doom-modeline--active) lw/buffer-word-count)
-      (concat
-       (doom-modeline-spc)
-       (propertize (format "%dW" lw/buffer-word-count)
-                   'face 'doom-modeline-info)
-       (doom-modeline-spc))))
-
-  (doom-modeline-def-modeline 'main
-    '(eldoc bar workspace-name window-number modals matches follow buffer-info remote-host buffer-position word-count parrot selection-info)
-    '(compilation objed-state misc-info persp-name battery grip irc mu4e gnus github debug repl lsp minor-modes input-method indent-info buffer-encoding buffer-word-count major-mode process vcs check time)))
+;; Live word count in org and markdown buffers
+(setq doom-modeline-enable-word-count t)
 
 (after! which-key
   (setq which-key-idle-delay 0
@@ -237,27 +245,28 @@
   (add-to-list 'projectile-project-root-functions
                #'lw/projectile-root-search-path-child t))
 
-;; I think this is truly the route I want to go down. Push straight to
-;; the server. All revisions will happen
+;;; Website
+;; `org-publish' "landerwells.com" exports ~/notes to ~/notes/html: bin/site-preview
+;; shows the result locally, `make' in ~/notes uploads it. main/ holds the
+;; zettelkasten notes (published as /notes/) and blog/ the longer articles.
+;; Hand-made files (main.css, robots.txt, assets/, extra pages) live in html/
+;; itself; publishing only overwrites exported pages, atom.xml and images/.
 ;;
-;; -- site: Any of the structured files that I would typically have in my website
-;; -- cards: Anything that comes from my main zettelkasten notes
-;; -- images? I think that should definitely work out
-;;
-;; What kind of automation do I want with this?
-;;
-;; I think there should be some sort of staging area? That would make the most sense.
-;; I don't just want to accidentally push a bunch of stuff. All I need to do is update
-;; htdocs/ when we get some new information
-;;
-;; Global HTML export options
+;; TODO: show publish and update dates on pages.
+
 (setq org-export-with-section-numbers nil
       org-export-with-toc nil
       org-export-with-author nil
       org-export-with-date nil
       org-export-with-timestamps nil
-      org-html-postamble nil
-      org-export-with-title nil)
+      org-export-with-title nil
+      org-export-with-broken-links t
+      org-html-postamble nil)
+
+;; HTML5 output, so #+begin_details and #+begin_summary export as real
+;; <details>/<summary> elements; main.css draws their [+]/[-] markers.
+(setq org-html-doctype "html5"
+      org-html-html5-fancy t)
 
 (setq org-html-head-include-default-style nil
       org-html-head-include-scripts nil
@@ -274,6 +283,10 @@
 ;; forced publish.  Set this back to t if publishing gets slow.
 (setq org-publish-use-timestamps-flag nil)
 
+(defvar lw/site-url "https://landerwells.com/")
+(defvar lw/site-root (expand-file-name "~/notes/"))
+(defvar lw/site-html-dir (expand-file-name "html/" lw/site-root))
+
 (defun lw/publish-tag-p (file)
   "Non-nil if FILE has the file-level tag \"publish\" in the org-roam DB."
   (org-roam-db-query
@@ -281,43 +294,175 @@
     :where (and (= nodes:file $s1) (= nodes:level 0) (= tags:tag "publish"))]
    (expand-file-name file)))
 
-(defun lw/publish-tagged-note (plist file pub-dir)
-  "Export FILE to HTML only when it is tagged :publish:."
+(defun lw/site-path (file)
+  "Path of FILE on the site, without extension: ~/notes/main/x.org -> notes/x."
+  (replace-regexp-in-string
+   "\\`main/" "notes/"
+   (file-name-sans-extension (file-relative-name file lw/site-root))))
+
+(defun lw/publish-tagged-note (plist file _pub-dir)
+  "Export FILE to its `lw/site-path' only when it is tagged :publish:."
   (when (lw/publish-tag-p file)
-    (org-html-publish-to-html plist file pub-dir)))
+    (org-html-publish-to-html
+     plist file
+     (file-name-directory
+      (expand-file-name (lw/site-path file) lw/site-html-dir)))))
 
 (setq org-publish-project-alist
-      `(("website"
-         :base-directory "~/notes"
+      `(("landerwells.com"
+         :base-directory ,lw/site-root
          :base-extension "org"
          ;; Never public, whatever their tags say.
          :exclude "\\`\\(?:daily\\|agenda\\|reference\\|html\\)/"
-         :publishing-directory ,(expand-file-name "~/notes/html")
+         :publishing-directory ,lw/site-html-dir
          :publishing-function lw/publish-tagged-note
          :headline-levels 3
          :html-preamble lw/html-preamble
-         :recursive t)
-        ("website-images"
-         :base-directory "~/notes/images"
-         :base-extension "png\\|jpe?g\\|gif\\|webp\\|svg"
-         :publishing-directory ,(expand-file-name "~/notes/html/images")
-         :publishing-function org-publish-attachment
-         :recursive t)
-        ("website-all" :components ("website" "website-images"))))
+         :completion-function (lw/publish-images lw/publish-atom-feed)
+         :recursive t)))
 
+;; Only images that an exported page uses are public.  html/images is
+;; rebuilt from scratch each time, so hand-placed
+;; images belong in html/assets.
+(defun lw/publish-images (&optional _plist)
+  "Fill html/images with just the ~/notes/images files the site's pages use."
+  (let ((out (expand-file-name "images/" lw/site-html-dir))
+        images)
+    (dolist (page (directory-files-recursively lw/site-html-dir "\\.html\\'"))
+      (with-temp-buffer
+        (insert-file-contents page)
+        (while (re-search-forward "\\(?:src\\|href\\)=\"/images/\\([^\"]+\\)\"" nil t)
+          (cl-pushnew (decode-coding-string
+                       (url-unhex-string (string-replace "&amp;" "&" (match-string 1)))
+                       'utf-8)
+                      images :test #'equal))))
+    (when (file-directory-p out)
+      (delete-directory out t))
+    (dolist (image images)
+      (let ((src (expand-file-name (concat "images/" image) lw/site-root))
+            (dest (expand-file-name image out)))
+        (if (not (file-exists-p src))
+            (message "images: %s is used but missing" src)
+          (make-directory (file-name-directory dest) t)
+          (copy-file src dest t t))))))
 
 (defun lw/html-preamble (_plist)
   (with-temp-buffer
     (insert-file-contents "~/.config/doom/header.html")
     (buffer-string)))
 
-(setq org-export-with-broken-links t)
+;; Atom feed: after the pages publish, every note whose #+filetags has
+;; both :publish: and :rss: becomes an entry in html/atom.xml, newest
+;; first.  An entry needs #+date; #+description becomes its summary and
+;; the exported page body becomes its content.  The file is rewritten
+;; from scratch each time, so don't edit html/atom.xml by hand.
+(defun lw/note-keywords (file)
+  "Alist of (keyword . value) for the #+KEYWORD lines at the top of FILE."
+  (with-temp-buffer
+    (insert-file-contents file nil 0 4096)
+    (let ((case-fold-search t) kws)
+      (while (re-search-forward "^#\\+\\([a-z_]+\\):[ \t]*\\(.*?\\)[ \t]*$" nil t)
+        (push (cons (downcase (match-string 1)) (match-string 2)) kws))
+      (nreverse kws))))
+
+(defun lw/parse-note-date (s)
+  "Parse a #+date like \"December 24, 2026 06:15 PM\" as local time."
+  (when (and s (string-match-p "[0-9]\\{4\\}" s))
+    (let* ((p (parse-time-string s))
+           (hour (or (nth 2 p) 0)))
+      ;; parse-time-string ignores AM/PM.
+      (cond ((and (string-match-p "PM" s) (< hour 12)) (setq hour (+ hour 12)))
+            ((and (string-match-p "AM" s) (= hour 12)) (setq hour 0)))
+      (encode-time (list (or (nth 0 p) 0) (or (nth 1 p) 0) hour
+                         (nth 3 p) (nth 4 p) (nth 5 p) nil -1 nil)))))
+
+(defun lw/note-url (file)
+  "Public URL of FILE: ~/notes/main/x.org -> https://.../notes/x."
+  (concat lw/site-url
+          (replace-regexp-in-string "\\(?:\\`\\|/\\)index\\'" "" (lw/site-path file))))
+
+(defun lw/published-body (file)
+  "Inner HTML of the content div of FILE's exported page, or nil."
+  (let ((html (expand-file-name (concat (lw/site-path file) ".html")
+                                lw/site-html-dir)))
+    (when (file-exists-p html)
+      (with-temp-buffer
+        (insert-file-contents html)
+        (when (re-search-forward "<div id=\"content\"[^>]*>" nil t)
+          (let ((beg (point)))
+            (when (and (search-forward "</body>" nil t)
+                       (search-backward "</div>" beg t))
+              (string-trim (buffer-substring-no-properties beg (point))))))))))
+
+(defun lw/atom-time (time)
+  (format-time-string "%Y-%m-%dT%H:%M:%S%:z" time))
+
+(defun lw/publish-atom-feed (&optional _plist)
+  "Write atom.xml from every note tagged both :publish: and :rss:."
+  (require 'xml)
+  (let (entries)
+    (dolist (file (org-publish-get-base-files
+                   (assoc "landerwells.com" org-publish-project-alist)))
+      (let* ((kw (lw/note-keywords file))
+             (tags (split-string (or (cdr (assoc "filetags" kw)) "") "[: \t]+" t))
+             (time (lw/parse-note-date (cdr (assoc "date" kw)))))
+        (when (and (member "publish" tags) (member "rss" tags))
+          (if (not time)
+              (message "atom: skipping %s, it has no #+date" file)
+            (push (list :title (or (cdr (assoc "title" kw))
+                                   (file-name-base file))
+                        :url (lw/note-url file)
+                        :time time
+                        :summary (cdr (assoc "description" kw))
+                        :content (lw/published-body file))
+                  entries)))))
+    (setq entries (sort entries (lambda (a b)
+                                  (time-less-p (plist-get b :time)
+                                               (plist-get a :time)))))
+    (with-temp-file (expand-file-name "atom.xml" lw/site-html-dir)
+      (insert "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+              "<feed xmlns=\"http://www.w3.org/2005/Atom\">\n"
+              "  <title>Lander's Feed</title>\n"
+              (format "  <link href=\"%satom.xml\" rel=\"self\"/>\n" lw/site-url)
+              (format "  <link href=\"%s\"/>\n" lw/site-url)
+              (format "  <id>%s</id>\n" lw/site-url)
+              ;; Newest entry's date, so republishing alone doesn't
+              ;; make feed readers think something changed.
+              (format "  <updated>%s</updated>\n"
+                      (lw/atom-time (if entries (plist-get (car entries) :time)
+                                      0)))
+              "  <author><name>Lander Wells</name></author>\n")
+      (dolist (e entries)
+        (let ((stamp (lw/atom-time (plist-get e :time))))
+          (insert "  <entry>\n"
+                  (format "    <title>%s</title>\n" (xml-escape-string (plist-get e :title)))
+                  (format "    <link href=\"%s\"/>\n" (plist-get e :url))
+                  (format "    <id>%s</id>\n" (plist-get e :url))
+                  (format "    <published>%s</published>\n" stamp)
+                  (format "    <updated>%s</updated>\n" stamp))
+          (when-let* ((s (plist-get e :summary)))
+            (insert (format "    <summary>%s</summary>\n" (xml-escape-string s))))
+          ;; xml:base lets feed readers resolve the page's relative and
+          ;; root-relative (/images/...) links.
+          (when-let* ((c (plist-get e :content)))
+            (insert (format "    <content type=\"html\" xml:base=\"%s\">%s</content>\n"
+                            (plist-get e :url) (xml-escape-string c))))
+          (insert "  </entry>\n")))
+      (insert "</feed>\n"))))
 
 (with-eval-after-load 'ox
   (defun lw/strip-id (link-string backend info)
     (replace-regexp-in-string ".html#ID-[-a-f0-9]+\"" "\"" link-string))
 
   (add-to-list 'org-export-filter-link-functions #'lw/strip-id)
+
+  ;; ~/notes/main/ is published as /notes/, so links into it from other
+  ;; folders (main/x, ../main/x) must say notes/ instead.
+  (defun lw/fix-main-path (link-string _backend _info)
+    (replace-regexp-in-string "href=\"\\(\\(?:\\.\\./\\)*\\)main/"
+                              "href=\"\\1notes/" link-string))
+
+  (add-to-list 'org-export-filter-link-functions #'lw/fix-main-path)
 
   ;; Rewrite local image links (images/x.png, ../images/x.png, file:...)
   ;; to root-absolute /images/x.png so they resolve from any note depth.
@@ -332,13 +477,6 @@
      link-string t))
 
   (add-to-list 'org-export-filter-link-functions #'lw/fix-image-path))
-
-;; There are a few more things I need to figure out with my website and
-;; config as a whole. Publish date on pages, and update date.
-;;
-;; I would also like to get some more styling done.
-
-(setq confirm-kill-emacs nil)
 
 (defun my/org-roam-broken-links ()
   "List id: links whose target node doesn't exist."

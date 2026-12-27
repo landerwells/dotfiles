@@ -61,6 +61,17 @@
       host = "127.0.0.1";
     };
     postgresql.package = pkgs.postgresql_16;
+
+    # RSS reader, served on the tailnet by tailscale.nix. Its users came with
+    # the database from the old VPS, so no admin account to create.
+    miniflux = {
+      enable = true;
+      config = {
+        LISTEN_ADDR = "127.0.0.1:8081";
+        BASE_URL = "https://epictetus.tailcf03d5.ts.net:8081";
+        CREATE_ADMIN = false;
+      };
+    };
   };
 
   security.rtkit.enable = true;

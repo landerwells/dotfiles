@@ -10,6 +10,7 @@
   served = {
     calibre-web = config.services.calibre-web.listen.port;
     immich = config.services.immich.port;
+    miniflux = 8081;
   };
   tailscale = lib.getExe config.services.tailscale.package;
 in {

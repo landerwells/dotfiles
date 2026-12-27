@@ -6,8 +6,9 @@
 }: let
   flake = "/home/${user}/dotfiles";
 in {
-  # Nightly at 03:30 (or at next boot if the PC was off): bump flake.lock as me
-  # and commit it, then build and switch to the result.
+  # Nightly at 03:30 (or at next boot if the PC was off): pull, bump
+  # flake.lock and push it as me, then build and switch to the result.
+  # seneca picks it up from GitHub two hours later.
   # Logs: journalctl -u flake-update -u nixos-upgrade
   system.autoUpgrade = {
     enable = true;
@@ -28,15 +29,19 @@ in {
   };
 
   systemd.services.flake-update = {
-    description = "Update and commit ${flake}/flake.lock";
+    description = "Update and push ${flake}/flake.lock";
     after = ["network-online.target"];
     wants = ["network-online.target"];
-    path = [pkgs.git config.nix.package];
+    path = [pkgs.git pkgs.openssh config.nix.package];
     serviceConfig = {
       Type = "oneshot";
       User = user;
       WorkingDirectory = flake;
-      ExecStart = "${config.nix.package}/bin/nix flake update --commit-lock-file";
+      ExecStart = [
+        "${pkgs.git}/bin/git pull --ff-only"
+        "${config.nix.package}/bin/nix flake update --commit-lock-file"
+        "${pkgs.git}/bin/git push"
+      ];
     };
   };
 
