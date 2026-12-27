@@ -8,7 +8,9 @@
   };
 
   services.calibre-web = {
-    enable = true;
+    # Off until nixpkgs fixes flask-principal (flit-core 4.2 rejects its
+    # "author" key); turn back on with the line in tailscale.nix.
+    enable = false;
     group = "users";
     listen.ip = "127.0.0.1";
     listen.port = 8083;

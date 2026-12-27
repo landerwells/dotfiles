@@ -8,7 +8,7 @@
   # https://epictetus.<tailnet>.ts.net:<port>. They bind to 127.0.0.1, so
   # nothing here is reachable from the LAN.
   served = {
-    calibre-web = config.services.calibre-web.listen.port;
+    # calibre-web = config.services.calibre-web.listen.port;
     immich = config.services.immich.port;
     miniflux = 8081;
   };

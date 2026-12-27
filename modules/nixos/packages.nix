@@ -1,7 +1,7 @@
 {pkgs, ...}: {
   environment.systemPackages = with pkgs; [
     # Desktop applications
-    anki
+    # anki # Off until nixpkgs fixes its build (orjson now needs meteorjson)
     calibre
     discord
     ghostty
