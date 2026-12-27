@@ -87,10 +87,5 @@
       statix = lint "statix" pkgs.statix "statix check .";
       deadnix = lint "deadnix" pkgs.deadnix "deadnix --fail .";
     });
-
-    devShells = forAllSystems (system: {
-      default = with nixpkgs.legacyPackages.${system};
-        mkShell {packages = [git nixd alejandra];};
-    });
   };
 }

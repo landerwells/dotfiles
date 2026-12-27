@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   pkgs,
   user,
@@ -55,10 +54,7 @@
       preferences."layout.css.devPixelsPerPx" = "1.25";
     };
 
-    hyprland = {
-      enable = true;
-      xwayland.enable = true;
-    };
+    hyprland.enable = true;
 
     # NVENC screen recording for bin/screenrecord; the module adds the
     # setcap wrapper it needs to capture without a portal prompt.
@@ -113,10 +109,7 @@
     };
     enableAllFirmware = true;
     graphics.enable = true;
-    nvidia = {
-      open = true;
-      package = config.boot.kernelPackages.nvidiaPackages.stable;
-    };
+    nvidia.open = true;
   };
 
   users.users.${user} = {

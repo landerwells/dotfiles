@@ -78,7 +78,16 @@ in {
           forceSSL = true;
           root = "/var/www/${domain}";
           # Clean URLs (/about -> about.html), as in bin/site-preview.
-          locations."/".tryFiles = "$uri $uri.html $uri/ =404";
+          locations."/" = {
+            tryFiles = "$uri $uri.html $uri/ =404";
+            # One URL per page for search engines: /index and /about.html
+            # redirect to / and /about. $request_uri is the URL as asked,
+            # so the index module's own rewrite to index.html doesn't loop.
+            extraConfig = ''
+              if ($request_uri ~ "^([^?]*/)index(\.html)?(\?|$)") { return 301 $1; }
+              if ($request_uri ~ "^([^?]*)\.html(\?|$)") { return 301 $1; }
+            '';
+          };
           locations."= /repos/site.css".alias = "${./cgit.css}";
         };
 

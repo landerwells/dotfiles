@@ -3,18 +3,17 @@
   pkgs,
   user,
   ...
-}: let
-  flake = "/home/${user}/dotfiles";
-in {
-  # Nightly at 03:30 (or at next boot if the PC was off): pull, bump
-  # flake.lock and push it as me, then build and switch to the result.
-  # seneca picks it up from GitHub two hours later.
+}: {
+  # Nightly at 03:30 (or at next boot if the PC was off): update flake.lock,
+  # and push it only if epictetus and seneca both build with it. Then both
+  # switch to what is on GitHub: epictetus right after, seneca at 05:30.
+  # Uncommitted or unpushed work in ~/dotfiles is never switched to.
   # Logs: journalctl -u flake-update -u nixos-upgrade
   system.autoUpgrade = {
     enable = true;
-    flake = "${flake}#${config.networking.hostName}";
+    flake = "github:landerwells/dotfiles";
     dates = "03:30";
-    upgrade = false; # inputs come from flake-update below, not --upgrade
+    upgrade = false; # use flake.lock as pushed
   };
 
   systemd.services.nixos-upgrade = {
@@ -22,27 +21,29 @@ in {
     after = ["flake-update.service"];
   };
 
-  # nixos-upgrade runs as root on a repo I own, which git refuses unless safe.
-  programs.git = {
-    enable = true;
-    config.safe.directory = flake;
-  };
-
   systemd.services.flake-update = {
-    description = "Update and push ${flake}/flake.lock";
+    description = "Update flake.lock and push it if every NixOS host builds";
     after = ["network-online.target"];
     wants = ["network-online.target"];
     path = [pkgs.git pkgs.openssh config.nix.package];
     serviceConfig = {
       Type = "oneshot";
       User = user;
-      WorkingDirectory = flake;
-      ExecStart = [
-        "${pkgs.git}/bin/git pull --ff-only"
-        "${config.nix.package}/bin/nix flake update --commit-lock-file"
-        "${pkgs.git}/bin/git push"
-      ];
+      WorkingDirectory = "/home/${user}/dotfiles";
     };
+    script = ''
+      git pull --ff-only
+      changes=$(nix flake update 2>&1)
+      git diff --quiet flake.lock && exit 0
+      if ! nix build --no-link \
+        .#nixosConfigurations.epictetus.config.system.build.toplevel \
+        .#nixosConfigurations.seneca.config.system.build.toplevel; then
+        git restore flake.lock
+        exit 1
+      fi
+      git commit --quiet -m "flake.lock: Update" -m "$changes" flake.lock
+      git push --quiet
+    '';
   };
 
   nix.gc = {

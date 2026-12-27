@@ -57,9 +57,9 @@ install: epictetus-only ## First install of seneca onto a fresh Debian box: make
 	install -d -m 755 "$$dir/etc" "$$dir/etc/ssh" && \
 	(cd secrets && nix run --inputs-from .. agenix -- -d seneca-host-key.age) > "$$dir/etc/ssh/ssh_host_ed25519_key" && \
 	chmod 600 "$$dir/etc/ssh/ssh_host_ed25519_key" && \
-	nix run github:nix-community/nixos-anywhere -- --flake .#seneca --extra-files "$$dir" root@$(IP)
+	nix run --inputs-from . nixpkgs#nixos-anywhere -- --flake .#seneca --extra-files "$$dir" root@$(IP)
 
-secret: ## Edit a secret in secrets/: make secret NAME=seneca-tailscale-key
+secret: ## Edit a secret in secrets/: make secret NAME=tailscale-key
 	@[ -n "$(NAME)" ] || { echo "usage: make secret NAME=<name, without .age>"; exit 1; }
 	cd secrets && nix run --inputs-from .. agenix -- -e $(NAME).age
 

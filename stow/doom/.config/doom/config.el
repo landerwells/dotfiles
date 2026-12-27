@@ -456,6 +456,17 @@
 
   (add-to-list 'org-export-filter-link-functions #'lw/strip-id)
 
+  ;; A folder's index page is the folder: link to blog/, not blog/index,
+  ;; so search engines see one URL per page (nginx redirects the rest).
+  ;; Appended, so it runs after `lw/strip-id' has made the link "index".
+  (defun lw/strip-index (link-string _backend _info)
+    (replace-regexp-in-string
+     "href=\"\\([^\":]*/\\)?index\\(?:\\.html\\)?\""
+     (lambda (m) (format "href=\"%s\"" (or (match-string 1 m) "./")))
+     link-string t t))
+
+  (add-to-list 'org-export-filter-link-functions #'lw/strip-index t)
+
   ;; ~/notes/main/ is published as /notes/, so links into it from other
   ;; folders (main/x, ../main/x) must say notes/ instead.
   (defun lw/fix-main-path (link-string _backend _info)

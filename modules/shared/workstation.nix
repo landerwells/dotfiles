@@ -15,7 +15,7 @@
     ssh.extraConfig = ''
       AddKeysToAgent yes
 
-      # The OpenBSD VPS, until it is retired (VPS-PLAN.md §14).
+      # The OpenBSD VPS, until it is retired (~/research/vps.md).
       Host seneca-old
         HostName 185.52.176.170
         User lw

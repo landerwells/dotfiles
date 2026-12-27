@@ -99,7 +99,8 @@
     optimise.automatic = true;
   };
 
-  # Nightly, after epictetus has pushed the new flake.lock (maintenance.nix).
+  # Nightly, after epictetus has pushed a flake.lock that builds
+  # (maintenance.nix). This also undoes a `make deploy` of unpushed work.
   system.autoUpgrade = {
     enable = true;
     flake = "github:landerwells/dotfiles";

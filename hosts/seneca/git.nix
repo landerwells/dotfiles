@@ -14,11 +14,14 @@
     createHome = true;
     homeMode = "750";
     shell = "${pkgs.git}/bin/git-shell";
-    openssh.authorizedKeys.keys =
+    # restrict: no port forwarding or terminal, which git-shell alone
+    # would still allow. Pushes and pulls are unaffected.
+    openssh.authorizedKeys.keys = map (key: "restrict ${key}") (
       config.users.users.${user}.openssh.authorizedKeys.keys
       # epictetus's hourly backup pull logs in as the machine itself
       # (modules/nixos/seneca-backup.nix).
-      ++ [(import ../../keys.nix).hosts.epictetus];
+      ++ [(import ../../keys.nix).hosts.epictetus]
+    );
   };
   users.groups.git = {};
 

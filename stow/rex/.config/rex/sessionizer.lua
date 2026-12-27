@@ -1,4 +1,4 @@
--- Simple sessionizer, mirroring rex-session-dispensary.sh: pick a directory
+-- Simple sessionizer: pick a directory
 -- directly under one of the roots, then switch to the session named after it
 -- (creating one rooted there if needed).
 local shell = "com.superlogical.terminal.shell"

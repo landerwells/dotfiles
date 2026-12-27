@@ -26,7 +26,7 @@ in {
     authKeyFile = config.age.secrets.tailscale-key.path;
     useRoutingFeatures = "client";
     # Operator: the bar's Tailscale icon can take it up and down without sudo.
-    extraSetFlags = ["--accept-dns=true" "--operator=${user}"];
+    extraSetFlags = ["--operator=${user}"];
   };
 
   systemd.services =

@@ -3,12 +3,6 @@ result-*
 .direnv/
 stow/doom/.config/doom/private/
 
-# Private notes; the repo is public
-/PLAN.md
-/plan.org
-/password-management-spec.md
-/*-PLAN.md
-
 # App-generated state
 stow/doom/.config/doom/custom.el
 stow/karabiner/.config/karabiner/automatic_backups/
