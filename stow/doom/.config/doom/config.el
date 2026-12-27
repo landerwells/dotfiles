@@ -523,6 +523,27 @@
                                  (string-trim (shell-command-to-string "rustc --print sysroot")))))
                        (vector (format "command script import \"%slldb_lookup.py\"" etc))))))))
 
+;;; Man pages
+
+;; zsh's man opens pages here, each in a new emacsclient frame.
+(defun lw/man-frame (topic)
+  "Show the man page for TOPIC alone in this frame, which q then closes."
+  (let ((Man-notify-method 'meek)
+        (Man-prefer-synchronous-call t))
+    (switch-to-buffer (man topic) nil t))
+  (delete-other-windows)
+  (goto-char (point-min))
+  (set-frame-parameter nil 'lw/man t))
+
+(defun lw/man-quit ()
+  "Close a `lw/man-frame' frame, or quit the window as usual."
+  (interactive)
+  (if (frame-parameter nil 'lw/man)
+      (save-buffers-kill-terminal)
+    (quit-window)))
+
+(map! :after man :map Man-mode-map :n "q" #'lw/man-quit)
+
 ;;; Nix
 ;; nixd as the language server (nil isn't installed), alejandra as formatter.
 (after! lsp-mode

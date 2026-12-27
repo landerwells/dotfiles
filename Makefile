@@ -13,7 +13,7 @@ endif
 # seneca included, plus the ones for programs only some machines have.
 STOW := git nvim rex tmux zsh
 ifeq ($(HOST),macbook)
-STOW += aerospace doom ghostty karabiner linearmouse vim
+STOW += aerospace doom ghostty karabiner linearmouse
 else ifeq ($(HOST),epictetus)
 STOW += doom ghostty hypr quickshell xdg zathura
 endif

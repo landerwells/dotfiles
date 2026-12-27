@@ -131,6 +131,16 @@ for plugin in \
 done
 unset plugin
 
-export MANPAGER="vim -M +MANPAGER -c 'map q :q<CR>' -"
+export MANPAGER='nvim +Man!'
+
+# Read man pages in Emacs (lw/man-frame in Doom's config.el) where there is
+# one; otherwise, and for anything but a page, plain man with the pager above.
+man() {
+  if (( $+commands[emacsclient] )) && command man -w "$@" &>/dev/null; then
+    emacsclient -nw -a '' -e "(lw/man-frame ${(qqq)*})"
+  else
+    command man "$@"
+  fi
+}
 
 export EDITOR=nvim
