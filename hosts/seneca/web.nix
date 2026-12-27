@@ -62,8 +62,9 @@ in {
       recommendedGzipSettings = true;
 
       # $ref_origin goes into pages, so only an origin made of safe characters
-      # gets through: never a path, quote or bracket.
-      appendHttpConfig = ''
+      # gets through: never a path, quote or bracket. Common, not append:
+      # the vhosts use what it defines.
+      commonHttpConfig = ''
         map $http_referer $ref_origin {
           default "";
           "~*^(https?://[a-z0-9.-]+(?::[0-9]+)?)(?:/|$)" $1;
